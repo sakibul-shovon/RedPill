@@ -36,6 +36,12 @@ class AdminController extends Controller
         ]);
 
         $user = User::find($request->user_id);
+
+        if ($user->role === 1) { //Comment this if you want to ban another admin
+            return response()->json(['message' => 'Cannot ban another admin'], 403);
+        }
+
+
         $user->is_banned = $request->is_banned;
         $user->save();
 
