@@ -34,4 +34,5 @@ Route::middleware(['auth:api', 'admin'])->group(function () {
     Route::post('/change-role', [AdminController::class, 'changeRole']);
 });
 
+Route::middleware(['auth:api', 'admin'])->post('/ban-user', [AdminController::class, 'banUser']);
 
