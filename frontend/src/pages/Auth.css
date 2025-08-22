@@ -1,0 +1,35 @@
+/* Auth.css - shared styles for login/register two-panel UI */
+:root{--bg:#0f0f10;--pearl:#f6f6f6;--accent:#ff6034;--muted:#9aa0a6}
+.auth-root{display:flex;min-height:100vh;background:var(--bg);color:#fff}
+.auth-left{flex:1;padding:80px 60px;background:linear-gradient(135deg,#ff9a72 0%, #c3e1df 100%);color:#111;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.brand{background:rgba(255,255,255,0.9);padding:10px;border-radius:10px;color:var(--accent);font-weight:700;margin-bottom:20px}
+.auth-left h1{font-size:40px;line-height:1.05;margin:6px 0}
+.auth-sub{max-width:480px;margin-top:18px;color:rgba(17,17,17,0.8)}
+.metrics{display:flex;gap:36px;margin-top:34px}
+.metrics .big{font-weight:700;font-size:22px}
+.metrics .muted{color:rgba(17,17,17,0.6)}
+
+.auth-right{width:520px;display:flex;align-items:center;justify-content:center;padding:60px}
+.auth-card{background:rgba(255,255,255,0.04);padding:28px;border-radius:14px;width:100%}
+.auth-card h2{margin:0 0 6px 0;font-size:24px}
+.muted-small{color:var(--muted)}
+.socials{display:flex;gap:12px;margin:12px 0}
+.social{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted);cursor:pointer}
+.or{display:block;text-align:center;margin:12px 0;color:rgba(255,255,255,0.25);font-size:13px}
+.auth-form{display:flex;flex-direction:column;gap:8px}
+.auth-form label{font-size:13px;color:var(--muted);margin-top:6px}
+.auth-form input{padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff}
+.form-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.checkbox{color:var(--muted)}
+.forgot{color:var(--accent);text-decoration:none}
+.btn-primary.full{width:100%;margin-top:12px;padding:12px;border-radius:8px;background:var(--accent);border:none;color:#fff;font-weight:700}
+.error{background:#3b1b1b;color:#ffb3b3;padding:8px;border-radius:6px;margin:8px 0}
+.foot{text-align:center;margin-top:12px;color:var(--muted)}
+.accent{color:var(--accent);font-weight:700}
+
+@media (max-width:900px){
+  .auth-root{flex-direction:column}
+  .auth-right{width:100%;padding:32px}
+  .auth-left{padding:36px;text-align:center}
+  .auth-left h1{font-size:28px}
+}
