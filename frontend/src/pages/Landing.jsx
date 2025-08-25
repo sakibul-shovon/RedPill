@@ -12,39 +12,48 @@ function Landing() {
   };
 
   return (
-    <div style={{ textAlign: 'center', padding: '50px' }}>
-      <h1>Welcome to RedPill</h1>
-      <p>Discover movies, connect with friends, and manage your watchlist.</p>
+    <div className="text-center py-12 px-6">
+      <h1 className="text-4xl font-bold text-gray-800 mb-4">Welcome to RedPill</h1>
+      <p className="text-lg text-gray-600 mb-8">Discover movies, connect with friends, and manage your watchlist.</p>
 
-      <div style={{ marginTop: '30px' }}>
+      <div className="mt-8">
         {isLoggedIn() ? (
           <>
             <Link to="/dashboard">
-              <button>Dashboard</button>
+              <button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-200">
+                Dashboard
+              </button>
             </Link>
-            <button onClick={handleLogout} style={{ marginLeft: '10px' }}>
+            <button 
+              onClick={handleLogout} 
+              className="ml-4 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-200"
+            >
               Logout
             </button>
           </>
         ) : (
           <>
             <Link to="/register">
-              <button>Sign Up</button>
+              <button className="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-200">
+                Sign Up
+              </button>
             </Link>
-            <Link to="/login" style={{ marginLeft: '10px' }}>
-              <button>Login</button>
+            <Link to="/login">
+              <button className="ml-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-200">
+                Login
+              </button>
             </Link>
           </>
         )}
       </div>
 
-      <div style={{ marginTop: '50px' }}>
-        <h2>Preview Features</h2>
-        <ul style={{ listStyle: 'none', padding: 0 }}>
-          <li>🎬 Browse trending films</li>
-          <li>👥 Connect with friends</li>
-          <li>📄 Manage your watchlist</li>
-          <li>💬 Forum discussions</li>
+      <div className="mt-12">
+        <h2 className="text-2xl font-semibold text-gray-800 mb-6">Preview Features</h2>
+        <ul className="space-y-3">
+          <li className="text-gray-700">🎬 Browse trending films</li>
+          <li className="text-gray-700">👥 Connect with friends</li>
+          <li className="text-gray-700">📄 Manage your watchlist</li>
+          <li className="text-gray-700">💬 Forum discussions</li>
         </ul>
       </div>
     </div>
