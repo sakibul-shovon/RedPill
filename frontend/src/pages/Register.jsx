@@ -23,8 +23,8 @@ function Register() {
 
     try {
       const response = await api.post('/register', formData);
-      storeToken(response.data.token); // save token to localStorage
-      navigate('/'); // redirect to home or dashboard
+      storeToken(response.data.token);
+      navigate('/');
     } catch (err) {
       if (err.response && err.response.data) {
         setError(err.response.data.message || 'Registration failed');
@@ -33,34 +33,76 @@ function Register() {
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: '50px auto' }}>
-      <h2>Register</h2>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Name</label>
-          <input name="name" type="text" value={formData.name} onChange={handleChange} required />
-        </div>
-        <div>
-          <label>Email</label>
-          <input name="email" type="email" value={formData.email} onChange={handleChange} required />
-        </div>
-        <div>
-          <label>Password</label>
-          <input name="password" type="password" value={formData.password} onChange={handleChange} required />
-        </div>
-        <div>
-          <label>Confirm Password</label>
-          <input
-            name="password_confirmation"
-            type="password"
-            value={formData.password_confirmation}
-            onChange={handleChange}
-            required
-          />
-        </div>
-        <button type="submit" style={{ marginTop: '10px' }}>Register</button>
-      </form>
+    <div className="flex justify-center items-center min-h-screen bg-black text-white px-4">
+      <div className="w-full max-w-md bg-zinc-900 p-8 rounded-2xl shadow-lg border border-zinc-800">
+        <h2 className="text-2xl font-bold text-center mb-6">Create Your Account</h2>
+
+        {error && <p className="text-red-500 text-sm mb-4 text-center">{error}</p>}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block mb-1 text-sm font-medium">Name</label>
+            <input
+              name="name"
+              type="text"
+              value={formData.name}
+              onChange={handleChange}
+              required
+              className="w-full px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+          </div>
+          <div>
+            <label className="block mb-1 text-sm font-medium">Email</label>
+            <input
+              name="email"
+              type="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+              className="w-full px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+          </div>
+          <div>
+            <label className="block mb-1 text-sm font-medium">Password</label>
+            <input
+              name="password"
+              type="password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+              className="w-full px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+          </div>
+          <div>
+            <label className="block mb-1 text-sm font-medium">Confirm Password</label>
+            <input
+              name="password_confirmation"
+              type="password"
+              value={formData.password_confirmation}
+              onChange={handleChange}
+              required
+              className="w-full px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="w-full bg-red-600 hover:bg-red-700 transition-colors py-2 rounded-lg font-semibold"
+          >
+            Register
+          </button>
+        </form>
+
+        <p className="text-center text-sm text-gray-400 mt-4">
+          Already have an account?{' '}
+          <span
+            className="text-red-500 hover:underline cursor-pointer"
+            onClick={() => navigate('/login')}
+          >
+            Login
+          </span>
+        </p>
+      </div>
     </div>
   );
 }
