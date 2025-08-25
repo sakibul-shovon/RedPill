@@ -31,4 +31,11 @@ class User extends Authenticatable
         'role' => 'integer',
         'email_verified_at' => 'datetime',
     ];
+
+    public function films()
+    {
+        return $this->belongsToMany(Film::class, 'film_user')
+            ->withPivot('watched', 'watchlist', 'rating')
+            ->withTimestamps();
+    }
 }

@@ -5,6 +5,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use Laravel\Passport\Passport;
+use App\Http\Controllers\RecommendationController;
+use App\Http\Controllers\UserFilmController;
+use App\Http\Controllers\AdminMovieImportController;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -35,4 +39,23 @@ Route::middleware(['auth:api', 'admin'])->group(function () {
 });
 
 Route::middleware(['auth:api', 'admin'])->post('/ban-user', [AdminController::class, 'banUser']);
+
+Route::middleware('auth:api')->get('/recommended', [RecommendationController::class, 'recommended']);
+
+Route::middleware('auth:api')->group(function () {
+
+    // Mark/unmark movies as watched
+    Route::post('/films/{film}/watched', [UserFilmController::class, 'markWatched']);
+    Route::delete('/films/{film}/watched', [UserFilmController::class, 'unmarkWatched']);
+
+    // Add/remove movies to/from watchlist
+    Route::post('/films/{film}/watchlist', [UserFilmController::class, 'addToWatchlist']);
+    Route::delete('/films/{film}/watchlist', [UserFilmController::class, 'removeFromWatchlist']);
+
+    // Rate a movie
+    Route::post('/films/{film}/rate', [UserFilmController::class, 'rate']);
+
+    // Search movies
+    Route::get('/films/search', [UserFilmController::class, 'search']);
+});
 
