@@ -102,7 +102,13 @@ class UserFilmController extends Controller
         return response()->json($films);
     }
 
+    public function show($id)
+    {
+        $film = Film::with(['genres', 'reviews.user']) // eager load if you want
+            ->findOrFail($id);
 
+        return response()->json($film);
+    }
 
     public function search(Request $request)
     {

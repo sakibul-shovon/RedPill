@@ -38,10 +38,14 @@ Route::middleware(['auth:api', 'admin'])->group(function () {
     Route::post('/ban-user', [AdminController::class, 'banUser'])->name('admin.banUser');
 });
 
+Route::get('/films/trending', [UserFilmController::class, 'trending']);
+
 // Recommended films
 Route::middleware('auth:api')->get('/recommended', [RecommendationController::class, 'recommended'])->name('films.recommended');
 // Top rated films
 Route::get('/films/top-rated', [UserFilmController::class, 'topRated'])->name('films.topRated');
+// Show films
+Route::get('/films/{film}', [UserFilmController::class, 'show'])->name('films.show');
 
 // Film interactions
 Route::middleware('auth:api')->group(function () {
@@ -71,7 +75,6 @@ Route::middleware(['auth:api', 'throttle:10,1'])->group(function () {
 });
 
 // Publicly accessible Review + Comment routes
-Route::get('/films/trending', [UserFilmController::class, 'trending']);
 Route::get('/films/{film}/reviews', [ReviewController::class, 'index'])->name('reviews.index');
 Route::get('/users/{user}/reviews', [ReviewController::class, 'userReviews'])->name('reviews.user');
 Route::get('/reviews/recent', [ReviewController::class, 'recent'])->name('reviews.recent');

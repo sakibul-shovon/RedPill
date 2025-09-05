@@ -21,11 +21,22 @@ class ReviewController extends Controller
     }
 
     // Show single review (public)
-    public function show($reviewId)
+    public function show($reviewId, Request $request)
     {
-        $review = Review::with('user', 'comments')->findOrFail($reviewId);
+        $userId = optional($request->user())->id; // null if guest
+
+        $review = Review::with(['user', 'film', 'comments.user'])
+            ->withCount('likes') // adds likes_count automatically
+            ->findOrFail($reviewId);
+
+        // Check if current user liked the review (without another DB query)
+        $review->user_has_liked = $userId
+            ? $review->likes()->pluck('user_id')->contains($userId)
+            : false;
         return response()->json($review);
     }
+
+
 
     // Create a review (auth)
     public function store(Request $request, $filmId)
@@ -61,9 +72,6 @@ class ReviewController extends Controller
             'rating' => $request->rating,
             'content' => trim($request->content) ?: null,
         ]);
-
-
-        $review->update($request->only('rating', 'content'));
 
         return response()->json($review);
     }

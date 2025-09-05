@@ -17,13 +17,13 @@ function Landing() {
 
   useEffect(() => {
     if (isLoggedIn()) {
-      api.get('/recommended').then(res => setRecommended(res.data)).catch(() => {});
+      api.get('/recommended').then(res => setRecommended(res.data)).catch(() => { });
     }
 
-    getTrendingFilms().then(res => setTrending(res.data)).catch(() => {});
-    getTopRatedFilms().then(res => setTopRated(res.data)).catch(() => {});
-    api.get('/reviews/recent').then(res => setRecentReviews(res.data)).catch(() => {});
-    getGenres().then(res => setGenres(res.data)).catch(() => {});
+    getTrendingFilms().then(res => setTrending(res.data)).catch(() => { });
+    getTopRatedFilms().then(res => setTopRated(res.data)).catch(() => { });
+    api.get('/reviews/recent').then(res => setRecentReviews(res.data)).catch(() => { });
+    getGenres().then(res => setGenres(res.data)).catch(() => { });
   }, []);
 
   const handleLogout = () => {
@@ -59,11 +59,13 @@ function Landing() {
   const renderReviews = (reviews) => (
     <div className="space-y-3">
       {reviews.map(review => (
-        <div key={review.id} className="border p-2 rounded bg-gray-50 dark:bg-gray-800">
-          <p className="text-gray-800 dark:text-gray-200">
-            <strong>{review.user.name}:</strong> {review.content}
-          </p>
-        </div>
+        <Link key={review.id} to={`/reviews/${review.id}`}>
+          <div className="border p-2 rounded bg-gray-50 dark:bg-gray-800 cursor-pointer hover:bg-gray-100">
+            <p className="text-gray-800 dark:text-gray-200">
+              <strong>{review.user.name}:</strong> {review.content.slice(0, 100)}...
+            </p>
+          </div>
+        </Link>
       ))}
     </div>
   );
