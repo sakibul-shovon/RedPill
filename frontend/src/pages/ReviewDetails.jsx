@@ -11,54 +11,43 @@ function ReviewDetails() {
   const [error, setError] = useState(null);
   const [likeLoading, setLikeLoading] = useState(false);
 
-  // Fetch review from backend
-  const fetchReview = async () => {
+  // Fetch review & comments
+  const fetchData = async () => {
     try {
-      const res = await api.get(`/reviews/${reviewId}`);
-      setReview(res.data);
+      const [reviewRes, commentsRes] = await Promise.all([
+        api.get(`/reviews/${reviewId}`),
+        api.get(`/reviews/${reviewId}/comments`),
+      ]);
+
+      // Backend sends: user_has_liked, likes_count
+      setReview(reviewRes.data);
+      setComments(commentsRes.data);
     } catch (err) {
-      console.error("Failed to fetch review:", err.response?.data || err.message);
+      console.error("Failed to fetch review or comments:", err.response?.data || err.message);
       setError("Could not load review.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Fetch comments
-  const fetchComments = async () => {
-    try {
-      const res = await api.get(`/reviews/${reviewId}/comments`);
-      setComments(res.data);
-    } catch (err) {
-      console.error("Failed to fetch comments:", err.response?.data || err.message);
-    }
-  };
-
   useEffect(() => {
-    fetchReview();
-    fetchComments();
+    fetchData();
   }, [reviewId]);
 
-  // Handle Like / Unlike
+  // Like / Unlike
   const handleLike = async () => {
     if (!review) return;
     setLikeLoading(true);
 
     const currentlyLiked = review.user_has_liked;
 
-    // Optimistic UI update
-    setReview({
-      ...review,
-      user_has_liked: !currentlyLiked,
-      likes_count: review.likes_count + (currentlyLiked ? -1 : 1),
-    });
-
     try {
+      // Call backend first, then update UI with the actual backend response
       const res = currentlyLiked
         ? await api.delete(`/reviews/${reviewId}/like`)
         : await api.post(`/reviews/${reviewId}/like`);
 
-      // Update based on backend response (safer)
+      // Sync state with backend response
       setReview((prev) => ({
         ...prev,
         user_has_liked: res.data.user_has_liked,
@@ -66,18 +55,12 @@ function ReviewDetails() {
       }));
     } catch (err) {
       console.error("Failed to like/unlike:", err.response?.data || err.message);
-      // Rollback optimistic UI
-      setReview((prev) => ({
-        ...prev,
-        user_has_liked: currentlyLiked,
-        likes_count: prev.likes_count + (currentlyLiked ? 1 : -1),
-      }));
     } finally {
       setLikeLoading(false);
     }
   };
 
-  // Handle posting new comment
+  // Post comment
   const handleCommentSubmit = async (e) => {
     e.preventDefault();
     if (!newComment.trim()) return;
