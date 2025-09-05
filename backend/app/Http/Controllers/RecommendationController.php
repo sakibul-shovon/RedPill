@@ -7,9 +7,17 @@ use App\Services\RecommendationService;
 
 class RecommendationController extends Controller
 {
-    public function recommended()
+    /**
+     * Get recommended movies for the authenticated user
+     */
+    public function recommended(Request $request)
     {
-        $user = auth()->user(); // currently logged-in user
+        $user = $request->user();
+
+        if (!$user) {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
         $movies = RecommendationService::getRecommendations($user);
 
         return response()->json($movies);
