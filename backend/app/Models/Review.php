@@ -40,4 +40,18 @@ class Review extends Model
     {
         return $this->belongsToMany(User::class, 'review_likes')->withTimestamps();
     }
+
+    // 🔹 Whether the current authenticated user has liked this review
+    public function getUserHasLikedAttribute()
+    {
+        $userId = auth()->id();
+        if (!$userId) return false;
+
+        // Make sure likes relationship is loaded
+        if (!$this->relationLoaded('likes')) {
+            $this->load('likes');
+        }
+
+        return $this->likes->contains('id', $userId);
+    }
 }

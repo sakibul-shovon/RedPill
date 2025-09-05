@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 class ReviewController extends Controller
 {
-    // Get all reviews for a film (public)
+    // Get all reviews for a film
     public function index($filmId)
     {
         $reviews = Review::with('user', 'comments')
@@ -20,22 +20,22 @@ class ReviewController extends Controller
         return response()->json($reviews);
     }
 
-    // Show single review (public)
+    // Show single review
     public function show($reviewId, Request $request)
     {
         $userId = optional($request->user())->id; // null if guest
 
-        $review = Review::with(['user', 'film', 'comments.user'])
-            ->withCount('likes') // adds likes_count automatically
+        $review = Review::with(['user', 'film', 'comments.user', 'likes'])
+            ->withCount('likes') // adds likes_count
             ->findOrFail($reviewId);
 
-        // Check if current user liked the review (without another DB query)
+        // This ensures the frontend always knows if current user liked it
         $review->user_has_liked = $userId
-            ? $review->likes()->pluck('user_id')->contains($userId)
+            ? $review->likes->contains('id', $userId)
             : false;
+
         return response()->json($review);
     }
-
 
 
     // Create a review (auth)
@@ -45,7 +45,6 @@ class ReviewController extends Controller
             'rating' => 'required|integer|min:1|max:5',
             'content' => 'nullable|string',
         ]);
-
 
         $film = Film::findOrFail($filmId);
 
@@ -90,7 +89,7 @@ class ReviewController extends Controller
         return response()->json(['message' => 'Review deleted']);
     }
 
-    // Get all reviews by a user (public)
+    // Get all reviews by a user
     public function userReviews($userId)
     {
         $reviews = Review::with('film')
@@ -104,8 +103,7 @@ class ReviewController extends Controller
     // Recent reviews
     public function recent()
     {
-        // Fetch the 10 most recent reviews, including user and film info
-        $reviews = \App\Models\Review::with(['user', 'film'])
+        $reviews = Review::with(['user', 'film'])
             ->orderBy('created_at', 'desc')
             ->take(10)
             ->get();
