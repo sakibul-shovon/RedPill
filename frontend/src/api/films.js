@@ -1,7 +1,7 @@
 import api from './api';
 
 export const getTrendingFilms = (params = {}) => {
-  return api.get('/films/search', { params });
+  return api.get('/films/trending', { params });
 };
 
 export const getFilm = (filmId) => {
