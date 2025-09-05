@@ -12,17 +12,20 @@ class AuthController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:100',
+            'username' => 'required|string|max:50|unique:users,username', // added
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
         ]);
 
         $user = User::create([
             'name' => $request->name,
+            'username' => $request->username,   // added
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => 0,
             'is_banned' => false,
         ]);
+
 
         $token = $user->createToken('API Token')->accessToken;
 
@@ -34,13 +37,15 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-
         $request->validate([
-            'email' => 'required|email',
+            'login' => 'required|string', // can be email or username
             'password' => 'required|string',
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        // Check if login input is email or username
+        $fieldType = filter_var($request->login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        $user = User::where($fieldType, $request->login)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             return response()->json(['message' => 'Invalid credentials'], 401);
@@ -51,8 +56,7 @@ class AuthController extends Controller
         }
 
         $tokenResult = $user->createToken('API Token');
-        $token = $tokenResult->accessToken; // <-- Passport still uses accessToken
-
+        $token = $tokenResult->accessToken;
 
         return response()->json([
             'token' => $token,

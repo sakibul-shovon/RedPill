@@ -24,27 +24,37 @@ class Film extends Model
         'backdrop_path',
     ];
 
-    // Relationships
+    // 🔹 Relationship: film ↔ genres
     public function genres()
     {
         return $this->belongsToMany(Genre::class, 'film_genre');
     }
 
+    // 🔹 Relationship: film ↔ people (cast/crew)
     public function people()
     {
         return $this->belongsToMany(Person::class, 'film_person')
             ->withPivot('department', 'job', 'character');
     }
 
+    // 🔹 Relationship: film ↔ videos (trailers, teasers, etc.)
     public function videos()
     {
         return $this->hasMany(Video::class);
     }
 
+    // 🔹 Relationship: film ↔ users (watched, watchlist, rating)
     public function users()
     {
         return $this->belongsToMany(User::class, 'film_user')
-            ->withPivot('watched', 'watchlist', 'rating')
+            ->withPivot('watched', 'watchlist')
             ->withTimestamps();
+    }
+
+
+    // 🔹 Relationship: film ↔ reviews
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
     }
 }

@@ -13,10 +13,11 @@ return new class extends Migration {
         Schema::create('users', function (Blueprint $table) {
             $table->id('id');
             $table->string('name');
+            $table->string('username')->unique();   // added
             $table->string('email')->unique();
             $table->string('password');
             $table->tinyInteger('role')->default(0); // 0 = User, 1 = Admin
-            $table->boolean('is_banned')->default(false); // added column
+            $table->boolean('is_banned')->default(false);
             $table->timestamps();
         });
     }
@@ -26,13 +27,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            if (Schema::hasColumn('users', 'role')) {
-                $table->dropColumn('role');
-            }
-            if (Schema::hasColumn('users', 'is_banned')) {
-                $table->dropColumn('is_banned');
-            }
-        });
+        Schema::dropIfExists('users');
     }
 };

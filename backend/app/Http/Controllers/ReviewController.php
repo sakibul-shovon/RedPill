@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Review;
+use App\Models\Film;
+use Illuminate\Support\Facades\Auth;
+
+class ReviewController extends Controller
+{
+    // Get all reviews for a film (public)
+    public function index($filmId)
+    {
+        $reviews = Review::with('user', 'comments')
+            ->where('film_id', $filmId)
+            ->latest()
+            ->get();
+
+        return response()->json($reviews);
+    }
+
+    // Show single review (public)
+    public function show($reviewId)
+    {
+        $review = Review::with('user', 'comments')->findOrFail($reviewId);
+        return response()->json($review);
+    }
+
+    // Create a review (auth)
+    public function store(Request $request, $filmId)
+    {
+        $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'content' => 'nullable|string',
+        ]);
+
+
+        $film = Film::findOrFail($filmId);
+
+        $review = Review::create([
+            'user_id' => Auth::id(),
+            'film_id' => $film->id,
+            'rating' => $request->rating,
+            'content' => trim($request->content) ?: null,
+        ]);
+
+        return response()->json($review, 201);
+    }
+
+    // Update own review (auth)
+    public function update(Request $request, $reviewId)
+    {
+        $review = Review::findOrFail($reviewId);
+
+        if ($review->user_id !== Auth::id()) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        $review->update([
+            'rating' => $request->rating,
+            'content' => trim($request->content) ?: null,
+        ]);
+
+
+        $review->update($request->only('rating', 'content'));
+
+        return response()->json($review);
+    }
+
+    // Delete own review (auth)
+    public function destroy($reviewId)
+    {
+        $review = Review::findOrFail($reviewId);
+
+        if ($review->user_id !== Auth::id()) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        $review->delete();
+
+        return response()->json(['message' => 'Review deleted']);
+    }
+
+    // Get all reviews by a user (public)
+    public function userReviews($userId)
+    {
+        $reviews = Review::with('film')
+            ->where('user_id', $userId)
+            ->latest()
+            ->get();
+
+        return response()->json($reviews);
+    }
+
+    // Recent reviews
+    public function recent()
+    {
+        // Fetch the 10 most recent reviews, including user and film info
+        $reviews = \App\Models\Review::with(['user', 'film'])
+            ->orderBy('created_at', 'desc')
+            ->take(10)
+            ->get();
+
+        return response()->json($reviews);
+    }
+}

@@ -1,0 +1,25 @@
+import api from './api';
+
+export const getTrendingFilms = (params = {}) => {
+  return api.get('/films/search', { params });
+};
+
+export const getFilm = (filmId) => {
+  return api.get(`/films/${filmId}`);
+};
+
+export const getFilmReviews = (filmId) => {
+  return api.get(`/films/${filmId}/reviews`);
+};
+
+export const getTopRatedFilms = () => {
+  return api.get('/films/top-rated');
+};
+
+export const getGenres = () => api.get('/genres');
+
+// User actions
+export const markWatched = (filmId) => api.post(`/films/${filmId}/watched`);
+export const unmarkWatched = (filmId) => api.delete(`/films/${filmId}/watched`);
+export const addToWatchlist = (filmId) => api.post(`/films/${filmId}/watchlist`);
+export const removeFromWatchlist = (filmId) => api.delete(`/films/${filmId}/watchlist`);
