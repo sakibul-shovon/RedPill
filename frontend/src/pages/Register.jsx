@@ -1,3 +1,4 @@
+// src/pages/Register.jsx
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/api';
@@ -7,6 +8,7 @@ function Register() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
+    username: '',
     email: '',
     password: '',
     password_confirmation: '',
@@ -51,6 +53,19 @@ function Register() {
               className="w-full px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-700 focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </div>
+
+          <div>
+            <label className="block mb-1 text-sm font-medium">Username</label>
+            <input
+              name="username"
+              type="text"
+              value={formData.username}
+              onChange={handleChange}
+              required
+              className="w-full px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-700 focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+          </div>
+
           <div>
             <label className="block mb-1 text-sm font-medium">Email</label>
             <input
@@ -62,6 +77,7 @@ function Register() {
               className="w-full px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-700 focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </div>
+
           <div>
             <label className="block mb-1 text-sm font-medium">Password</label>
             <input
@@ -73,6 +89,7 @@ function Register() {
               className="w-full px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-700 focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </div>
+
           <div>
             <label className="block mb-1 text-sm font-medium">Confirm Password</label>
             <input

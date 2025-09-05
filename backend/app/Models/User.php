@@ -13,29 +13,48 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name',
+        'username',   // added
         'email',
         'password',
         'role',
         'is_banned',
     ];
 
-    // Hide password and remember_token
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    // Cast is_banned to boolean
     protected $casts = [
         'is_banned' => 'boolean',
         'role' => 'integer',
         'email_verified_at' => 'datetime',
     ];
 
+    // 🔹 Relationship: user ↔ films
     public function films()
     {
         return $this->belongsToMany(Film::class, 'film_user')
-            ->withPivot('watched', 'watchlist', 'rating')
+            ->withPivot('watched', 'watchlist') // removed 'rating'
             ->withTimestamps();
+    }
+
+
+    // 🔹 Relationship: user ↔ reviews
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    // 🔹 Relationship: user ↔ comments
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    // 🔹 Relationship: user ↔ liked reviews
+    public function likedReviews()
+    {
+        return $this->belongsToMany(Review::class, 'review_likes')->withTimestamps();
     }
 }

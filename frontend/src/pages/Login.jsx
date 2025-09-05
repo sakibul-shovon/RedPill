@@ -1,3 +1,4 @@
+// src/pages/Login.jsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/api";
@@ -6,9 +7,10 @@ import { storeToken } from "../utils/auth";
 function Login() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    email: "",
+    login: "",
     password: "",
   });
+
   const [error, setError] = useState("");
 
   const handleChange = (e) => {
@@ -43,11 +45,11 @@ function Login() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-gray-300 mb-2">Email</label>
+            <label className="block text-gray-300 mb-2">Email or Username</label>
             <input
-              name="email"
-              type="email"
-              value={formData.email}
+              name="login"
+              type="text"
+              value={formData.login}
               onChange={handleChange}
               required
               className="w-full p-3 rounded-lg bg-gray-800 text-gray-100 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-500"

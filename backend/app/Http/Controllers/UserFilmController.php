@@ -82,22 +82,27 @@ class UserFilmController extends Controller
         return response()->json(['message' => 'Removed from watchlist.']);
     }
 
-    /**
-     * Rate a movie (1-10).
-     */
-    public function rate(Film $film, Request $request)
+    public function trending()
     {
-        $request->validate([
-            'rating' => 'required|numeric|min:1|max:10',
-        ]);
-
-        $user = $request->user();
-        $user->films()->syncWithoutDetaching([
-            $film->id => ['rating' => $request->rating]
-        ]);
-
-        return response()->json(['message' => 'Rating saved.']);
+        $films = Film::orderBy('popularity', 'desc')->limit(10)->get();
+        return response()->json($films);
     }
+
+    // app/Http/Controllers/UserFilmController.php
+
+    public function topRated()
+    {
+        // Fetch films with average rating from reviews
+        $films = \App\Models\Film::with('genres', 'people')
+            ->withAvg('reviews', 'rating') // calculates average rating
+            ->orderByDesc('reviews_avg_rating')
+            ->take(20) // limit to top 20
+            ->get();
+
+        return response()->json($films);
+    }
+
+
 
     public function search(Request $request)
     {
