@@ -19,7 +19,11 @@ class ReviewLikeController extends Controller
         $review->likes_count = $review->likes()->count();
         $review->save();
 
-        return response()->json(['message' => 'Review liked']);
+        return response()->json([
+            'message' => 'Review liked',
+            'likes_count' => $review->likes_count,
+            'user_has_liked' => true,
+        ]);
     }
 
     // Unlike a review (auth)
@@ -29,10 +33,13 @@ class ReviewLikeController extends Controller
 
         $review->likes()->detach(Auth::id());
 
-        // optional: update likes_count
         $review->likes_count = $review->likes()->count();
         $review->save();
 
-        return response()->json(['message' => 'Review unliked']);
+        return response()->json([
+            'message' => 'Review unliked',
+            'likes_count' => $review->likes_count,
+            'user_has_liked' => false, // must include this
+        ]);
     }
 }
