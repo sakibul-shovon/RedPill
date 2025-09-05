@@ -9,7 +9,12 @@ class FilmUser extends Model
 {
     use HasFactory;
 
+    protected $table = 'film_user';
+
     protected $fillable = [
-        'user_id', 'film_id', 'watched', 'watchlist', 'rating'
+        'user_id',
+        'film_id',
+        'watched',
+        'watchlist',
     ];
 }

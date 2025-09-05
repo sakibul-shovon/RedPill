@@ -18,14 +18,14 @@ return new class extends Migration
 
             $table->boolean('watched')->default(false);
             $table->boolean('watchlist')->default(false);
-            $table->decimal('rating', 3, 1)->nullable();
+
             $table->timestamps();
 
             $table->unique(['user_id', 'film_id']);
         });
     }
 
-    /**
+    /** 
      * Reverse the migrations.
      */
     public function down(): void
