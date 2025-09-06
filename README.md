@@ -18,7 +18,7 @@ To create a vibrant social media ecosystem that seamlessly combines movie discov
 [![wakatime](https://wakatime.com/badge/user/8f595e87-f829-4400-9849-5e99a4f44ee2/project/5fc7941d-a8af-4829-ac61-bf557b6c8470.svg)](https://wakatime.com/badge/user/8f595e87-f829-4400-9849-5e99a4f44ee2/project/5fc7941d-a8af-4829-ac61-bf557b6c8470)  
 
 **Sakibul Hassan Shovon - ID : 20220204060**  
-[![wakatime](https://wakatime.com/badge/user/85250f49-8411-4f72-ad26-74aa6d9032ec/project/0e9e2ce5-2f70-4dcd-9339-606483b68da6.svg)](https://wakatime.com/badge/user/85250f49-8411-4f72-ad26-74aa6d9032ec/project/0e9e2ce5-2f70-4dcd-9339-606483b68da6)  
+[![wakatime](https://wakatime.com/badge/user/85250f49-8411-4f72-ad26-74aa6d9032ec/project/0e9e2ce5-2f70-4dcd-9339-606483b68da6.svg)](https://wakatime.com/badge/user/85250f49-8411-4f72-ad26-74aa6d9032ec/project/0e9e2ce5-2f70-4dcd-9339-606483b68da6)
 
 **Ariful Islam - ID : 2022204071**  
 [![wakatime](https://wakatime.com/badge/user/2e721e4a-25f1-4286-bed2-4149902f9311/project/f334bbba-8c21-4574-9a14-935b47a7d93d.svg)](https://wakatime.com/badge/user/2e721e4a-25f1-4286-bed2-4149902f9311/project/f334bbba-8c21-4574-9a14-935b47a7d93d)  
