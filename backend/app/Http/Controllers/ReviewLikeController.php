@@ -8,14 +8,12 @@ use Illuminate\Support\Facades\Auth;
 
 class ReviewLikeController extends Controller
 {
-    // Like a review (auth)
+    // Like a review
     public function store($reviewId)
     {
         $review = Review::findOrFail($reviewId);
 
-        $review->likes()->syncWithoutDetaching([Auth::id()]); // prevents duplicates
-
-        // optional: update likes_count
+        $review->likes()->syncWithoutDetaching([Auth::id()]);
         $review->likes_count = $review->likes()->count();
         $review->save();
 
@@ -26,20 +24,19 @@ class ReviewLikeController extends Controller
         ]);
     }
 
-    // Unlike a review (auth)
+    // Unlike a review
     public function destroy($reviewId)
     {
         $review = Review::findOrFail($reviewId);
 
         $review->likes()->detach(Auth::id());
-
         $review->likes_count = $review->likes()->count();
         $review->save();
 
         return response()->json([
             'message' => 'Review unliked',
             'likes_count' => $review->likes_count,
-            'user_has_liked' => false, // must include this
+            'user_has_liked' => false,
         ]);
     }
 }
