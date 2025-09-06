@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { isLoggedIn, removeToken } from '../utils/auth';
 import { getTrendingFilms, getTopRatedFilms, getGenres } from '../api/films';
 import api from '../api/api';
+import Chatbot from '../components/Chatbot'; 
 
 function Landing() {
   const navigate = useNavigate();
@@ -184,6 +185,9 @@ function Landing() {
         <Link to="/privacy" className="hover:underline">Privacy</Link>
         <p className="mt-2">&copy; {new Date().getFullYear()} RedPill. All rights reserved.</p>
       </footer>
+
+      {/* Add Chatbot before the closing div */}
+      <Chatbot />
     </div>
   );
 }
