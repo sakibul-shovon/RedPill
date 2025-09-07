@@ -85,5 +85,5 @@ Route::get('/films/{film}/reviews', [ReviewController::class, 'index'])->name('r
 Route::get('/users/{user}/reviews', [ReviewController::class, 'userReviews'])->name('reviews.user');
 Route::get('/reviews/recent', [ReviewController::class, 'recent'])->name('reviews.recent');
 
-// Genres
 Route::get('/genres', [GenreController::class, 'index']);
+
