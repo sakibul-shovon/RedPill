@@ -50,9 +50,9 @@ const FAQ = [
 
 // Update RATE_LIMITS constant
 const RATE_LIMITS = {
-  REQUESTS_PER_MINUTE: 2,    // Reduced from 60 to 2
-  REQUESTS_PER_DAY: 10,      // Reduced from 60 to 10
-  COOLDOWN_PERIOD: 30000     // 30 seconds in milliseconds
+  REQUESTS_PER_MINUTE: 2,   
+  REQUESTS_PER_DAY: 10,      
+  COOLDOWN_PERIOD: 30000     
 };
 
 interface RateLimitStorage {
