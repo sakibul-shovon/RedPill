@@ -55,3 +55,4 @@ class Review extends Model
         return $this->likes->contains('id', $userId);
     }
 }
+

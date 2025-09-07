@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { isLoggedIn, removeToken } from '../utils/auth';
 import { getTrendingFilms, getTopRatedFilms, getGenres } from '../api/films';
 import api from '../api/api';
-import Chatbot from '../components/Chatbot';
+import Chatbot from '../components/Chatbot'; 
+
 
 function Landing() {
   const navigate = useNavigate();
@@ -36,7 +37,7 @@ function Landing() {
     }
   };
 
-  // Responsive, professional movie grid
+
   const renderMovies = (movies) => (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-8 px-4 md:px-12">
       {movies.map(movie => (
@@ -71,6 +72,7 @@ function Landing() {
     <div className="space-y-3">
       {reviews.map(review => (
         <Link key={review.id} to={`/reviews/${review.id}`}>
+
           <div className="border border-gray-800 p-3 rounded bg-gray-900 cursor-pointer hover:bg-gray-800 transition">
             <p className="text-gray-200">
               <strong>{review.user.name}:</strong> {review.content.slice(0, 100)}...

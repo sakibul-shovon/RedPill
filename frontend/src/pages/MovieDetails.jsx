@@ -40,6 +40,7 @@ function MovieDetails() {
 
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">{movie.title || "Untitled"}</h1>
 
+
             {/* Poster */}
             {movie.poster_path ? (
                 <img
@@ -82,6 +83,7 @@ function MovieDetails() {
 
             {/* Cast & Crew */}
             {movie.people?.length > 0 && (
+
                 <section className="mt-4 mb-6">
                     <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Cast & Crew</h2>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">

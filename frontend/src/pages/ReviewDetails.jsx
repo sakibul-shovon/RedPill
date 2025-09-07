@@ -17,9 +17,12 @@ function ReviewDetails() {
         api.get(`/reviews/${reviewId}`),
         api.get(`/reviews/${reviewId}/comments`),
       ]);
+
+      // Backend sends: user_has_liked, likes_count
       setReview(reviewRes.data);
       setComments(commentsRes.data);
     } catch (err) {
+      console.error("Failed to fetch review or comments:", err.response?.data || err.message);
       setError("Could not load review.");
     } finally {
       setLoading(false);
@@ -30,21 +33,28 @@ function ReviewDetails() {
     fetchData();
   }, [reviewId]);
 
+  // Like / Unlike
   const handleLike = async () => {
     if (!review) return;
     setLikeLoading(true);
+
     const currentlyLiked = review.user_has_liked;
+
     try {
+      // Call backend first, then update UI with the actual backend response
       const res = currentlyLiked
         ? await api.delete(`/reviews/${reviewId}/like`)
         : await api.post(`/reviews/${reviewId}/like`);
+
+      // Sync state with backend response
       setReview((prev) => ({
         ...prev,
         user_has_liked: res.data.user_has_liked,
         likes_count: res.data.likes_count,
       }));
-    } catch (err) {}
-    finally {
+    } catch (err) {
+      console.error("Failed to like/unlike:", err.response?.data || err.message);
+    } finally {
       setLikeLoading(false);
     }
   };
@@ -56,6 +66,7 @@ function ReviewDetails() {
       const res = await api.post(`/reviews/${reviewId}/comments`, { content: newComment });
       setComments([res.data, ...comments]);
       setNewComment("");
+
     } catch (err) {}
   };
 
@@ -77,6 +88,7 @@ function ReviewDetails() {
       <button
         onClick={handleLike}
         disabled={likeLoading}
+
         className={`px-4 py-2 rounded font-semibold shadow transition ${
           review.user_has_liked
             ? "bg-red-500 hover:bg-red-600 text-white"
@@ -95,6 +107,7 @@ function ReviewDetails() {
           onChange={(e) => setNewComment(e.target.value)}
           placeholder="Add a comment..."
           rows={3}
+
           className="w-full p-3 rounded border border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-400"
         />
         <button
