@@ -1,27 +1,50 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
+import { isLoggedIn, removeToken } from "../utils/auth";
 
 const Navbar = () => {
   const { theme, toggleTheme } = useTheme();
+  const navigate = useNavigate();
+  const logged = isLoggedIn();
+
+  const handleLogout = () => {
+    removeToken();
+    navigate('/');
+  };
 
   return (
-    <nav className="w-full px-6 py-4 flex items-center justify-between bg-white dark:bg-gray-900 shadow">
+    <nav className="fixed top-4 left-1/2 transform -translate-x-1/2 w-[95%] max-w-6xl px-6 py-3 flex items-center justify-between bg-black/50 backdrop-blur-md rounded-xl shadow-lg z-40">
       <div className="flex items-center gap-3">
-        <img src="/logo192.png" alt="RedPill" className="w-8 h-8" />
-        <span className="text-xl font-bold text-gray-900 dark:text-white">RedPill</span>
+        <img src="/logo.png" alt="RedPill" className="w-8 h-8 rounded-sm" />
+        <Link to="/" className="text-lg font-semibold text-white">RedPill</Link>
       </div>
-      <div className="flex items-center gap-6">
-        <Link to="/" className="text-gray-900 dark:text-white hover:underline">Home</Link>
-        <Link to="/discover" className="text-gray-900 dark:text-white hover:underline">Discover</Link>
-        <Link to="/social" className="text-gray-900 dark:text-white hover:underline">Social</Link>
-        <Link to="/watchlist" className="text-gray-900 dark:text-white hover:underline">Watchlist</Link>
-        <button
-          onClick={toggleTheme}
-          className="ml-4 px-3 py-1 rounded bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-white shadow hover:bg-gray-300 dark:hover:bg-gray-700 transition"
-        >
+
+      <div className="flex items-center gap-4">
+        
+        {logged && (
+          <>
+            <Link to="/dashboard" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Home</Link>
+          </>
+        )}
+        <Link to="/landing" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Discover</Link>
+        <Link to="/ai" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Ai</Link>
+        {logged && (
+          <Link to="/watchlist" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Watchlist</Link>
+        )}
+
+        <button onClick={toggleTheme} className="px-3 py-1 rounded bg-white/5 text-gray-200 shadow-sm hover:brightness-105 transition" title="Toggle theme">
           {theme === "dark" ? "🌙" : "☀️"}
         </button>
+
+        {!logged ? (
+          <>
+            <Link to="/login?redirect=/dashboard" className="text-sm px-3 py-1 rounded-md text-gray-200 hover:bg-white/5 transition">Sign In</Link>
+            <Link to="/register" className="text-sm px-3 py-1 rounded-md bg-yellow-500 text-black font-semibold hover:bg-yellow-600">Sign Up</Link>
+          </>
+        ) : (
+          <button onClick={handleLogout} className="text-sm px-3 py-1 rounded-md bg-red-600 hover:bg-red-700 text-white">Logout</button>
+        )}
       </div>
     </nav>
   );

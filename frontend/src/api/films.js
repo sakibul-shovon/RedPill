@@ -18,6 +18,16 @@ export const getTopRatedFilms = () => {
 
 export const getGenres = () => api.get('/genres');
 
+// Search endpoints
+export const searchFilms = (query) => {
+  // Backend SearchController expects `query` param
+  return api.get('/search', { params: { query } });
+};
+
+export const getSearchHistory = () => {
+  return api.get('/search/history');
+};
+
 // User actions
 export const markWatched = (filmId) => api.post(`/films/${filmId}/watched`);
 export const unmarkWatched = (filmId) => api.delete(`/films/${filmId}/watched`);
