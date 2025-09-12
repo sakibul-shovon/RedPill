@@ -87,3 +87,7 @@ Route::get('/reviews/recent', [ReviewController::class, 'recent'])->name('review
 
 Route::get('/genres', [GenreController::class, 'index']);
 
+// Search routes
+Route::get('/search', [\App\Http\Controllers\SearchController::class, 'search'])->name('search');
+Route::get('/search/history', [\App\Http\Controllers\SearchController::class, 'history'])->name('search.history');
+

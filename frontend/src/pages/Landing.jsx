@@ -1,35 +1,181 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { isLoggedIn, removeToken } from '../utils/auth';
-import { getTrendingFilms, getTopRatedFilms, getGenres } from '../api/films';
-import api from '../api/api';
-import Chatbot from '../components/Chatbot'; 
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { isLoggedIn } from "../utils/auth";
+import { getTrendingFilms, getTopRatedFilms, getGenres } from "../api/films";
+import api from "../api/api";
+import { motion } from "framer-motion";
 
+const img = {
+  poster: (path) =>
+    path ? `https://image.tmdb.org/t/p/w500${path}` : "https://via.placeholder.com/300x450?text=No+Image",
+  backdrop: (path) =>
+    path ? `https://image.tmdb.org/t/p/original${path}` : "https://labuzamovies.com/wp-content/uploads/2016/04/her_trailer_large_verge_medium_landscape.jpg?w=1600&h=900",
+};
 
-function Landing() {
+const ratingOf = (m) => {
+  const r = m?.rating ?? m?.vote_average;
+  return typeof r === "number" ? r.toFixed(1) : "N/A";
+};
+
+const yearOf = (m) => (m?.release_date ? m.release_date.slice(0, 4) : "—");
+
+function SectionHeader({ title, to }) {
+  return (
+    <div className="flex items-center justify-between mb-3">
+      <h2 className="text-gray-900 dark:text-white text-lg md:text-xl font-semibold tracking-tight">{title}</h2>
+      {to ? (
+        <Link to={to} className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:underline">
+          View All →
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
+function MovieCard({ movie, onClick }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      whileHover={{ y: -4, scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+      className="text-left rounded-xl bg-gradient-to-b from-gray-100 to-transparent dark:from-black/40 border border-gray-200 dark:border-white/10 shadow overflow-hidden focus:outline-none focus:ring-2 focus:ring-yellow-400/70"
+      aria-label={`${movie?.title ?? "Movie"} details`}
+    >
+      <div className="relative h-48 bg-gray-100 dark:bg-black/40">
+        <img src={img.poster(movie.poster_path)} alt={movie.title} className="w-full h-full object-cover" loading="lazy" />
+        <div className="absolute inset-0 bg-gradient-to-t from-white/40 dark:from-black/70 via-transparent to-transparent" />
+        <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[11px] font-medium bg-black/70 text-white">
+          ⭐ {ratingOf(movie)}
+        </div>
+      </div>
+      <div className="p-3">
+        <p className="text-gray-900 dark:text-white text-sm font-semibold line-clamp-1">{movie.title}</p>
+        <p className="text-gray-600 dark:text-gray-400 text-xs">{yearOf(movie)}</p>
+      </div>
+    </motion.button>
+  );
+}
+
+function SkeletonCard() {
+  return <div className="h-48 rounded-xl bg-gray-100/60 dark:bg-white/5 border border-gray-200 dark:border-white/10 animate-pulse" />;
+}
+
+function RowCarousel({ title, to, items = [], loading = false, onCardClick }) {
+  const scrollerRef = useRef(null);
+  const scrollBy = (dx) => scrollerRef.current?.scrollBy({ left: dx, behavior: "smooth" });
+
+  return (
+    <section className="mb-10">
+      <SectionHeader title={title} to={to} />
+
+      <div className="relative">
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-white dark:from-black to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white dark:from-black to-transparent" />
+
+        <button
+          onClick={() => scrollBy(-360)}
+          className="absolute left-1 top-1/2 -translate-y-1/2 z-10 hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/20 backdrop-blur hover:bg-white/20"
+          aria-label="Scroll left"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" className="text-gray-900 dark:text-white"><path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+        </button>
+        <button
+          onClick={() => scrollBy(360)}
+          className="absolute right-1 top-1/2 -translate-y-1/2 z-10 hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/20 backdrop-blur hover:bg-white/20"
+          aria-label="Scroll right"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" className="text-gray-900 dark:text-white"><path fill="currentColor" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+        </button>
+
+        <div
+          ref={scrollerRef}
+          className="no-scrollbar relative z-0 flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pr-2"
+        >
+          {loading
+            ? Array.from({ length: 10 }).map((_, i) => (
+                <div key={i} className="min-w-[160px] max-w-[160px] snap-start"><SkeletonCard /></div>
+              ))
+            : items.map((m) => (
+                <div key={m.id} className="min-w-[160px] max-w-[160px] snap-start">
+                  <MovieCard movie={m} onClick={() => onCardClick?.(m)} />
+                </div>
+              ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GenrePill({ genre, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      className="px-4 py-1.5 rounded-full bg-gray-100/60 dark:bg-white/5 hover:bg-yellow-400/20 border border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-200 text-sm font-medium transition"
+    >
+      {genre.name}
+    </button>
+  );
+}
+
+export default function Landing() {
   const navigate = useNavigate();
 
   const [recommended, setRecommended] = useState([]);
   const [trending, setTrending] = useState([]);
   const [topRated, setTopRated] = useState([]);
-  const [recentReviews, setRecentReviews] = useState([]);
   const [genres, setGenres] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
+
+  const [loading, setLoading] = useState({ trending: true, topRated: true, recommended: true, genres: true});
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    if (isLoggedIn()) {
-      api.get('/recommended').then(res => setRecommended(res.data)).catch(() => { });
-    }
-    getTrendingFilms().then(res => setTrending(res.data)).catch(() => { });
-    getTopRatedFilms().then(res => setTopRated(res.data)).catch(() => { });
-    api.get('/reviews/recent').then(res => setRecentReviews(res.data)).catch(() => { });
-    getGenres().then(res => setGenres(res.data)).catch(() => { });
+    (async () => {
+      try {
+        const calls = [
+          getTrendingFilms().then((r) => setTrending(r.data || [])).finally(() => setLoading((s) => ({ ...s, trending: false }))),
+          getTopRatedFilms().then((r) => setTopRated(r.data || [])).finally(() => setLoading((s) => ({ ...s, topRated: false }))),
+          getGenres().then((r) => setGenres(r.data || [])).finally(() => setLoading((s) => ({ ...s, genres: false }))),
+        ];
+        if (isLoggedIn()) {
+          calls.push(
+            api
+              .get("/recommended")
+              .then((r) => setRecommended(r.data || []))
+              .finally(() => setLoading((s) => ({ ...s, recommended: false })))
+          );
+        } else {
+          setLoading((s) => ({ ...s, recommended: false }));
+        }
+        await Promise.allSettled(calls);
+      } catch (e) {
+        // errors swallowed per-call
+      }
+    })();
   }, []);
 
-  const handleLogout = () => {
-    removeToken();
-    navigate('/');
-  };
+  const featured = useMemo(() => {
+    const m = trending?.[0];
+    if (!m) {
+      return {
+        title: "Her",
+        overview:
+          "A sensitive and soulful man earns a living by writing personal letters for other people. Left heartbroken, Theodore develops an unlikely relationship with a newly purchased operating system.",
+        year: 2013,
+        genres: ["Drama", "Romance", "Sci-Fi"],
+        id: 152601,
+        backdrop: img.backdrop(null),
+      };
+    }
+    return {
+      title: m.title,
+      overview: m.overview,
+      year: yearOf(m),
+      genres: [],
+      id: m.id,
+      backdrop: img.backdrop(m.backdrop_path),
+    };
+  }, [trending]);
 
   const handleSearch = () => {
     if (searchTerm.trim()) {
@@ -37,195 +183,92 @@ function Landing() {
     }
   };
 
-
-  const renderMovies = (movies) => (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-8 px-4 md:px-12">
-      {movies.map(movie => (
-        <div
-          key={movie.id}
-          className="bg-gradient-to-br from-gray-100 via-white to-gray-200 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 rounded-xl p-4 flex flex-col items-center shadow-lg hover:shadow-2xl hover:scale-105 transition cursor-pointer border border-gray-300 dark:border-gray-800"
-          onClick={() => navigate(`/movies/${movie.id}`)}
-        >
-          <div className="w-[120px] h-[180px] bg-gray-300 dark:bg-gray-800 rounded-lg flex items-center justify-center mb-3 overflow-hidden relative">
-            <img
-              src={
-                movie.poster_path
-                  ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-                  : 'https://via.placeholder.com/120x180'
-              }
-              alt={movie.title}
-              className="object-cover w-full h-full rounded-lg"
-            />
-            <div className="absolute inset-0 bg-white/10 dark:bg-black/10 rounded-lg pointer-events-none" />
-          </div>
-          <p className="text-gray-900 dark:text-white text-sm font-semibold text-center mt-1 line-clamp-2">{movie.title}</p>
-          <div className="flex items-center justify-center gap-2 mt-1">
-            <span className="text-green-500 dark:text-green-400 text-xs font-bold">{movie.rating || "N/A"}</span>
-            <span className="text-gray-500 dark:text-gray-400 text-xs">{movie.release_date?.slice(0, 4)}</span>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-
-  const renderReviews = (reviews) => (
-    <div className="space-y-3">
-      {reviews.map(review => (
-        <Link key={review.id} to={`/reviews/${review.id}`}>
-
-          <div className="border border-gray-800 p-3 rounded bg-gray-900 cursor-pointer hover:bg-gray-800 transition">
-            <p className="text-gray-200">
-              <strong>{review.user.name}:</strong> {review.content.slice(0, 100)}...
-            </p>
-          </div>
-        </Link>
-      ))}
-    </div>
-  );
-
   return (
-    <div className="bg-white dark:bg-[#181A20] min-h-screen pb-16">
-      <div className="min-h-screen bg-white dark:bg-[#181A20] pb-16" style={{  }}>
-        {/* Hero Section */}
-        <section
-          className="relative w-full h-[340px] flex items-center justify-center mb-8 overflow-hidden"
-        >
-          {/* Background image */}
-          <img
-            src="https://labuzamovies.com/wp-content/uploads/2016/04/her_trailer_large_verge_medium_landscape.jpg?w=493&h=268"
-            alt="Her (2013) poster"
-            className="absolute inset-0 w-full h-full object-cover z-0"
-            style={{ filter: "brightness(0.7)" }} // No blur, less dark
-          />
-          {/* Overlay gradient for better text visibility */}
-          <div className="absolute inset-0 bg-black/40 z-0" /> {/* Lower opacity */}
-          {/* Heading content */}
-          <div className="relative z-10 flex flex-col items-center justify-center text-center px-4">
-            <h1 className="text-white text-3xl md:text-4xl font-extrabold mb-3 drop-shadow-lg tracking-tight leading-tight">
-              Your Movie Journey Starts Here
-            </h1>
-            <p className="text-pink-300 text-lg md:text-xl font-semibold mb-2 drop-shadow">
-              Watch. Save. Share. Discover.
-            </p>
-            <p className="text-gray-200 text-base md:text-lg font-medium mb-4 drop-shadow">
-              The social network for film lovers.
-            </p>
-            {!isLoggedIn() && (
-              <Link to="/register">
-                <button className="bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500 hover:from-pink-600 hover:to-yellow-600 text-white font-bold px-8 py-3 rounded-full text-lg shadow-lg transition">
-                  Get started — it’s free!
-                </button>
-              </Link>
-            )}
+    <div className="min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200">
+      {/* HERO */}
+      <section className="relative w-full h-[460px] md:h-[520px] overflow-hidden">
+        <img src={featured.backdrop} alt={featured.title} className="absolute inset-0 w-full h-full object-cover" style={{ filter: "brightness(0.6)" }} />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/0 dark:from-black/10 via-black/50 to-black/80" />
+
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="relative z-10 w-full max-w-7xl mx-auto px-6 h-full flex items-center">
+          <div className="max-w-2xl">
+            <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-gray-900 dark:text-white bg-white/10 border border-gray-200 dark:border-white/20 px-2 py-1 rounded mb-2">Featured This Week</span>
+            <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">{featured.title}</h1>
+            <p className="text-gray-700 dark:text-gray-300 mt-2">{featured.year} {featured.genres?.length ? <>• {featured.genres.join(", ")}</> : null}</p>
+            {featured.overview ? <p className="text-gray-700 dark:text-gray-300/95 mt-3 leading-relaxed line-clamp-4">{featured.overview}</p> : null}
+
+            <div className="mt-5 flex flex-wrap gap-3 items-center">
+              <Link to={`/movies/${featured.id}`} className="px-5 py-2 rounded-md bg-yellow-400 text-black font-semibold shadow hover:bg-yellow-300">View Details</Link>
+              <Link to="/discover" className="px-4 py-2 rounded-md bg-white/10 border border-gray-200 dark:border-white/20 text-gray-900 dark:text-white hover:bg-white/15">Discover More</Link>
+            </div>
           </div>
-        </section>
+        </motion.div>
 
-        {/* Navigation Bar */}
-        <nav className="flex justify-center items-center gap-8 mb-8">
-          <Link to="/" className="text-gray-200 hover:text-white font-semibold">Home</Link>
-          <Link to="/discover" className="text-gray-200 hover:text-white font-semibold">Discover</Link>
-          <Link to="/social" className="text-gray-200 hover:text-white font-semibold">Social</Link>
-          <Link to="/watchlist" className="text-gray-200 hover:text-white font-semibold">Watchlist</Link>
-          {isLoggedIn() ? (
-            <>
-              <Link to="/dashboard" className="text-gray-200 hover:text-white font-semibold">Dashboard</Link>
-              <button onClick={handleLogout} className="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded">Logout</button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded">Login</Link>
-            </>
-          )}
-        </nav>
-
-        {/* Search Bar */}
-        <div className="flex justify-center mb-10">
-          <input
-            type="text"
-            placeholder="Search movies..."
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className="bg-gray-800 text-white px-4 py-2 rounded-l w-64 border border-gray-700 focus:outline-none"
-          />
-          <button
-            onClick={handleSearch}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-r"
-          >
-            Search
-          </button>
+        {/* Search dock */}
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-full max-w-2xl px-6 z-20">
+          <div className="flex items-center bg-white/70 dark:bg-black/70 backdrop-blur border border-gray-200 dark:border-white/15 rounded-lg overflow-hidden shadow-lg">
+            <input
+              type="text"
+              placeholder="Search movies, actors, genres…"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+              className="flex-1 bg-transparent placeholder:text-gray-500 text-gray-900 dark:text-white px-4 py-3 focus:outline-none"
+              aria-label="Search movies"
+            />
+            <button onClick={handleSearch} className="px-4 md:px-5 py-3 bg-yellow-400 hover:bg-yellow-300 text-black font-semibold">Search</button>
+          </div>
         </div>
+      </section>
 
-        {/* Recommended */}
+      <div className="max-w-7xl mx-auto px-6 pt-8 pb-16">
         {isLoggedIn() && recommended.length > 0 && (
-          <section className="mb-10">
-            <div className="max-w-7xl mx-auto">
-              <h2 className="text-gray-900 dark:text-white text-xl font-bold mb-6 px-4 md:px-0">Recommended for you</h2>
-              {renderMovies(recommended)}
-            </div>
-          </section>
+          <RowCarousel
+            title="Recommended for you"
+            to="/recommendations"
+            items={recommended}
+            loading={loading.recommended}
+            onCardClick={(m) => navigate(`/movies/${m.id}`)}
+          />
         )}
 
-        {/* Trending */}
-        {trending.length > 0 && (
-          <section className="mb-10">
-            <div className="max-w-7xl mx-auto">
-              <h2 className="text-gray-900 dark:text-white text-xl font-bold mb-6 px-4 md:px-0">Trending Now</h2>
-              {renderMovies(trending)}
-            </div>
-          </section>
-        )}
+        <RowCarousel
+          title="Trending Now"
+          to="/trending"
+          items={trending}
+          loading={loading.trending}
+          onCardClick={(m) => navigate(`/movies/${m.id}`)}
+        />
 
-        {/* Top Rated */}
-        {topRated.length > 0 && (
-          <section className="mb-10">
-            <div className="max-w-7xl mx-auto">
-              <h2 className="text-gray-900 dark:text-white text-xl font-bold mb-6 px-4 md:px-0">Top Rated</h2>
-              {renderMovies(topRated)}
-            </div>
-          </section>
-        )}
+        <RowCarousel
+          title="Top Rated"
+          to="/top-rated"
+          items={topRated}
+          loading={loading.topRated}
+          onCardClick={(m) => navigate(`/movies/${m.id}`)}
+        />
 
-        {/* Browse by Genre */}
         {genres.length > 0 && (
           <section className="mb-10">
-            <div className="max-w-7xl mx-auto">
-              <h2 className="text-white text-xl font-bold mb-6 px-4 md:px-0">Browse by Genre</h2>
-              <div className="flex space-x-3 overflow-x-auto">
-                {genres.map(genre => (
-                  <button
-                    key={genre.id}
-                    className="bg-gradient-to-br from-gray-200 via-white to-gray-300 dark:from-gray-800 dark:via-gray-700 dark:to-gray-900 text-gray-900 dark:text-gray-200 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full text-sm font-semibold shadow transition"
-                    onClick={() => navigate(`/search?genre=${genre.id}`)}
-                  >
-                    {genre.name}
-                  </button>
-                ))}
-              </div>
+            <SectionHeader title="Browse by Genre" />
+            <div className="flex flex-wrap gap-3 p-4 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10">
+              {genres.map((g) => (
+                <GenrePill key={g.id} genre={g} onClick={() => navigate(`/search?genre=${g.id}`)} />
+              ))}
             </div>
           </section>
         )}
 
-        {/* Recent Reviews */}
-        {recentReviews.length > 0 && (
-          <section className="mb-8">
-            <h2 className="text-white text-xl font-bold mb-4">Recent Reviews</h2>
-            {renderReviews(recentReviews)}
-          </section>
-        )}
-
-        {/* Footer */}
-        <footer className="mt-12 border-t border-gray-800 pt-6 text-center text-gray-500 text-sm space-x-4">
-          <Link to="/about" className="hover:underline">About</Link>
-          <Link to="/contact" className="hover:underline">Contact</Link>
-          <Link to="/terms" className="hover:underline">Terms</Link>
-          <Link to="/privacy" className="hover:underline">Privacy</Link>
-          <p className="mt-2">&copy; {new Date().getFullYear()} RedPill. All rights reserved.</p>
+        <footer className="mt-14 border-t border-gray-200/20 dark:border-white/10 pt-6 text-center text-gray-600 dark:text-gray-400 text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link to="/about" className="hover:underline">About</Link>
+            <Link to="/contact" className="hover:underline">Contact</Link>
+            <Link to="/terms" className="hover:underline">Terms</Link>
+            <Link to="/privacy" className="hover:underline">Privacy</Link>
+          </div>
+          <p className="mt-3 text-gray-500 dark:text-gray-500">&copy; {new Date().getFullYear()} RedPill. All rights reserved.</p>
         </footer>
-
-        <Chatbot />
       </div>
     </div>
   );
 }
-
-export default Landing;
