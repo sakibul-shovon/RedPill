@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import api from "../api/api";
 import { getFilm, getFilmReviews } from "../api/films";
 import { isLoggedIn } from "../utils/auth"; // <- login check
+import TypewriterEffect from "../components/TypewriterEffect";
 
 // ---------------------------------------------------------------------------
 // Image helpers (TMDB)
@@ -203,6 +204,8 @@ export default function MovieDetail() {
   const [similar, setSimilar] = useState([]);
   const [reviews, setReviews] = useState([]); // NEW
   const [loading, setLoading] = useState(true);
+  const [aiSummary, setAiSummary] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
 
   // trailer modal state
   const [isTrailerOpen, setTrailerOpen] = useState(false);
@@ -257,6 +260,56 @@ export default function MovieDetail() {
 
   const directors = useMemo(() => credits.crew?.filter((p) => p.job === "Director") || [], [credits]);
   const writers = useMemo(() => credits.crew?.filter((p) => ["Writer", "Screenplay"].includes(p.job)) || [], [credits]);
+
+  const [isTypingComplete, setIsTypingComplete] = useState(true);
+  
+  const handleAISummary = async () => {
+    if (aiLoading || !movie) return;
+    
+    setAiLoading(true);
+    setAiSummary("");
+    setIsTypingComplete(false);
+    
+    try {
+      const prompt = `Summarize the following movie in 2-3 compelling sentences that highlight its most interesting aspects. Focus on what makes this movie unique and memorable:\nTitle: ${movie.title}\nOverview: ${movie.overview}`;
+      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: "deepseek/deepseek-chat-v3.1",
+          messages: [
+            { role: "system", content: "You are a passionate movie expert. Provide engaging, concise summaries that capture the essence of films without any unnecessary words." },
+            { role: "user", content: prompt }
+          ],
+          max_tokens: 120,
+          temperature: 0.7,
+          headers: {
+            "HTTP-Referer": window.location.origin,
+            "X-Title": "RedPill Movie Platform"
+          }
+        })
+      });
+      const data = await response.json();
+      if (data.choices?.[0]?.message?.content) {
+        // Clean up the response text
+        const cleanText = data.choices[0].message.content
+          .trim()
+          .replace(/^["']|["']$/g, ''); // Remove quotes if present
+        setAiSummary(cleanText);
+      } else {
+        throw new Error("Could not generate summary");
+      }
+    } catch (err) {
+      setAiSummary("Unable to generate summary at this time.");
+      console.error("AI Summary error:", err);
+      setIsTypingComplete(true);
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   const handleWatchlist = async () => {
     try {
@@ -393,22 +446,20 @@ export default function MovieDetail() {
             </div>
 
             {/* rating + actions */}
-            <div className="mt-4 flex flex-wrap items-center gap-6">
-              <div className="flex items-center gap-2">
-                <div className="h-10 w-10 rounded-md bg-yellow-400 text-black font-black text-lg flex items-center justify-center">{ratingOf(hero)}</div>
-                <div className="text-sm text-gray-700 dark:text-gray-300">User rating</div>
-              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-6">
+                <div className="flex items-center gap-2">
+                  <div className="h-10 w-10 rounded-md bg-yellow-400 text-black font-black text-lg flex items-center justify-center">{ratingOf(hero)}</div>
+                  <div className="text-sm text-gray-700 dark:text-gray-300">User rating</div>
+                </div>
 
-              {/* RatingWidget: disabled when user is not logged in */}
-              <div>
-                <RatingWidget onSubmit={handleRate} disabled={!isLoggedIn()} />
-                {!isLoggedIn() && <div className="text-xs text-gray-500 mt-1">Please <Link to="/login" className="text-blue-600 dark:text-blue-400 underline">sign in</Link> to rate.</div>}
-              </div>
+                {/* RatingWidget: disabled when user is not logged in */}
+                <div>
+                  <RatingWidget onSubmit={handleRate} disabled={!isLoggedIn()} />
+                  {!isLoggedIn() && <div className="text-xs text-gray-500 mt-1">Please <Link to="/login" className="text-blue-600 dark:text-blue-400 underline">sign in</Link> to rate.</div>}
+                </div>
 
-              <button onClick={() => navigator?.share && navigator.share({ title: hero.title, url: window.location.href })} className="px-3 py-1.5 rounded bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/20 text-sm hover:bg-gray-100/20">Share</button>
-            </div>
-
-            {/* Synopsis */}
+                <button onClick={() => navigator?.share && navigator.share({ title: hero.title, url: window.location.href })} className="px-3 py-1.5 rounded bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/20 text-sm hover:bg-gray-100/20">Share</button>
+              </div>            {/* Synopsis */}
             {hero.overview ? (
               <p className="mt-5 text-gray-700 dark:text-gray-200 leading-relaxed max-w-3xl">{hero.overview}</p>
             ) : null}
@@ -484,6 +535,126 @@ export default function MovieDetail() {
             </RowScroller>
           </section>
         ) : null}
+
+        {/* AI Summary Section */}
+        <section className="mb-10">
+          <div className="relative rounded-2xl bg-gradient-to-b from-black/80 to-black/40 dark:from-white/5 dark:to-white/0 backdrop-blur-sm border border-white/10 p-6 overflow-hidden group">
+            {/* Background effects */}
+            <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 dark:from-indigo-500/5 dark:via-purple-500/5 dark:to-pink-500/5 opacity-40"></div>
+            <div className="absolute inset-0 bg-gradient-to-br from-black/20 to-transparent dark:from-white/5"></div>
+            
+            {/* Header */}
+            <div className="relative flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/20">
+                  <svg className="w-5 h-5 text-white" fill="none" strokeWidth="2" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 className="text-lg md:text-xl font-bold bg-gradient-to-r from-indigo-200 to-purple-200 dark:from-indigo-200 dark:to-purple-200 text-transparent bg-clip-text">AI-Powered Insights</h2>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Discover unique perspectives on this film</p>
+                </div>
+              </div>
+              
+              <button 
+                onClick={handleAISummary} 
+                disabled={aiLoading}
+                className="relative px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-medium flex items-center gap-2 
+                          transition-all duration-200 ease-out hover:scale-[1.02] hover:shadow-lg hover:shadow-indigo-500/25 
+                          active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100 disabled:hover:shadow-none
+                          after:absolute after:inset-0 after:rounded-xl after:bg-white/20 after:opacity-0 hover:after:opacity-100 after:transition-opacity"
+              >
+                {aiLoading ? (
+                  <>
+                    <svg className="animate-spin h-5 w-5 text-white/80" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    <span>Generating insights...</span>
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-5 h-5" fill="none" strokeWidth="2" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                    </svg>
+                    <span>Generate AI Summary</span>
+                  </>
+                )}
+              </button>
+            </div>
+            
+            {/* Summary Content */}
+            <AnimatePresence mode="wait">
+              {!aiSummary && !aiLoading && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="text-gray-500 dark:text-gray-400 text-sm"
+                >
+                  Click 'Generate AI Summary' to get an AI-powered analysis of this film.
+                </motion.div>
+              )}
+              
+              {aiLoading && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="flex items-center gap-3 text-gray-500 dark:text-gray-400"
+                >
+                  <div className="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></div>
+                  <div className="w-2 h-2 rounded-full bg-purple-500 animate-ping [animation-delay:0.2s]"></div>
+                  <div className="w-2 h-2 rounded-full bg-pink-500 animate-ping [animation-delay:0.4s]"></div>
+                  <span className="text-sm">AI is analyzing the film...</span>
+                </motion.div>
+              )}
+
+              {aiSummary && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.3 }}
+                  className="relative"
+                >
+                  <div className="relative text-gray-700 dark:text-gray-200 leading-relaxed text-base">
+                    <TypewriterEffect 
+                      text={aiSummary} 
+                      onComplete={() => setIsTypingComplete(true)}
+                    />
+                    {isTypingComplete && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="absolute -right-6 -bottom-6 text-indigo-400/50 dark:text-indigo-300/30"
+                      >
+                        <svg className="w-12 h-12" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M21.731 2.269a2.625 2.625 0 00-3.712 0l-1.157 1.157 3.712 3.712 1.157-1.157a2.625 2.625 0 000-3.712zm-2.218 5.93l-3.712-3.712-12.15 12.15a5.25 5.25 0 00-1.32 2.214l-.8 2.685a.75.75 0 00.933.933l2.685-.8a5.25 5.25 0 002.214-1.32L19.513 8.2z" />
+                        </svg>
+                      </motion.div>
+                    )}
+                  </div>
+                  
+                  {/* Decorative elements */}
+                  <motion.div 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.5 }}
+                    className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 rounded-full blur-3xl -z-10"
+                  />
+                  <motion.div 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.7 }}
+                    className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-3xl -z-10"
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </section>
 
         {/* DETAILS GRID */}
         <section className="mb-10">
