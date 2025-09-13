@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import api from "../api/api";
 import { getFilm, getFilmReviews } from "../api/films";
 import { isLoggedIn } from "../utils/auth"; // <- login check
-import TypewriterEffect from "../components/TypewriterEffect";
+// import TypewriterEffect from "../components/TypewriterEffect";
 
 // ---------------------------------------------------------------------------
 // Image helpers (TMDB)
