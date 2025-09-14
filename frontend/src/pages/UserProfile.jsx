@@ -1,16 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { getUserProfile } from '../api/userApi';
-import { FaFilm, FaStar, FaComment, FaThumbsUp, FaUserCircle } from 'react-icons/fa';
+import { getWatchlist } from '../api/watchlist';
+import { Link } from 'react-router-dom';
+import { FaFilm, FaStar, FaComment, FaThumbsUp, FaUserCircle, FaBookmark } from 'react-icons/fa';
 
 export default function UserProfile() {
     const [profile, setProfile] = useState(null);
+    const [watchlist, setWatchlist] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     useEffect(() => {
         console.log('UserProfile component mounted');
         fetchProfile();
+        fetchWatchlist();
     }, []);
+
+    const fetchWatchlist = async () => {
+        try {
+            const response = await getWatchlist();
+            setWatchlist(response.data);
+        } catch (err) {
+            console.error('Watchlist error:', err);
+        }
+    };
 
     const fetchProfile = async () => {
         console.log('Fetching profile...');
@@ -92,6 +105,33 @@ export default function UserProfile() {
                         title="Liked Reviews"
                         value={profile.liked_reviews_count}
                     />
+                </div>
+
+                {/* Watchlist Section */}
+                <div className="bg-gray-800 rounded-lg shadow-xl p-6 mb-6">
+                    <div className="flex items-center mb-4">
+                        <FaBookmark className="text-red-500 w-6 h-6 mr-2" />
+                        <h2 className="text-xl font-semibold text-white">My Watchlist</h2>
+                    </div>
+                    {watchlist.length === 0 ? (
+                        <p className="text-gray-400">No movies in your watchlist yet.</p>
+                    ) : (
+                        <div className="space-y-2">
+                            {watchlist.map((movie) => (
+                                <Link 
+                                    to={`/movies/${movie.id}`} 
+                                    key={movie.id}
+                                    className="flex items-center justify-between p-3 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors duration-200"
+                                >
+                                    <div className="flex-1">
+                                        <h3 className="text-white font-medium">{movie.title}</h3>
+                                        <p className="text-gray-400 text-sm">{movie.year}</p>
+                                    </div>
+                                    <FaFilm className="text-red-500 w-4 h-4 ml-2" />
+                                </Link>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {/* Role Badge */}
