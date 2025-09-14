@@ -14,6 +14,7 @@ import PublicRoute from "./components/PublicRoute";
 import ReviewDetails from "./pages/ReviewDetails";
 import AIRecommendations from "./pages/AIRecommendations.jsx";
 import Watchlist from "./pages/Watchlist.jsx";
+import UserProfile from "./pages/UserProfile";
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/reviews/:id" element={<ReviewDetails />} />
         <Route path="/watchlist" element={<Watchlist />} />
         <Route path="/ai" element={<AIRecommendations />} />
+        <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
   {/* handle occasional bad links or encoded names */}
   <Route path="/AI Recommendation" element={<Navigate to="/ai" replace />} />
   <Route path="*" element={<Navigate to="/" replace />} />
