@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import api from "../api/api";
 import { getFilm, getFilmReviews } from "../api/films";
+import { addToWatchlist, removeFromWatchlist } from "../api/watchlist";
 import { isLoggedIn } from "../utils/auth"; // <- login check
 import TypewriterEffect from "../components/TypewriterEffect";
 
@@ -311,10 +312,25 @@ export default function MovieDetail() {
     }
   };
 
+  const [isInWatchlist, setIsInWatchlist] = useState(false);
+
   const handleWatchlist = async () => {
+    if (!isLoggedIn()) {
+      navigate('/login');
+      return;
+    }
+
     try {
-      await api.post(`/films/${id}/watchlist`);
-    } catch {}
+      if (isInWatchlist) {
+        await removeFromWatchlist(id);
+        setIsInWatchlist(false);
+      } else {
+        await addToWatchlist(id);
+        setIsInWatchlist(true);
+      }
+    } catch (error) {
+      console.error('Watchlist error:', error);
+    }
   };
 
   const handleRate = async (val) => {
@@ -421,7 +437,16 @@ export default function MovieDetail() {
               />
             </div>
             <div className="mt-4 flex gap-2">
-              <button onClick={handleWatchlist} className="flex-1 px-4 py-2 rounded-md bg-gray-900 text-white dark:bg-white dark:text-black font-semibold border border-gray-800 dark:border-white/90">Add to Watchlist</button>
+              <button 
+                onClick={handleWatchlist} 
+                className={`flex-1 px-4 py-2 rounded-md font-semibold ${
+                  isInWatchlist 
+                    ? 'bg-red-600 text-white hover:bg-red-700' 
+                    : 'bg-gray-900 text-white dark:bg-white dark:text-black border border-gray-800 dark:border-white/90'
+                }`}
+              >
+                {isInWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
+              </button>
               <button onClick={openTrailer} className="flex-1 px-4 py-2 rounded-md bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/20 text-gray-900 dark:text-white text-center hover:bg-gray-100/20">Watch Trailer</button>
             </div>
           </div>

@@ -110,6 +110,22 @@ class UserFilmController extends Controller
         return response()->json($film);
     }
 
+    /**
+     * Get user's watchlist
+     */
+    public function getWatchlist(Request $request)
+    {
+        $user = $request->user();
+        $watchlist = $user->films()
+            ->wherePivot('watchlist', true)
+            ->orderBy('title')
+            ->get();
+
+        return response()->json([
+            'data' => $watchlist
+        ]);
+    }
+
     public function search(Request $request)
     {
         $query = $request->input('q');        // search term

@@ -61,6 +61,7 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/films/{film}/watched', [UserFilmController::class, 'markWatched'])->name('films.watched');
     Route::delete('/films/{film}/watched', [UserFilmController::class, 'unmarkWatched'])->name('films.unwatched');
 
+    Route::get('/watchlist', [UserFilmController::class, 'getWatchlist'])->name('films.watchlist');
     Route::post('/films/{film}/watchlist', [UserFilmController::class, 'addToWatchlist'])->name('films.watchlist.add');
     Route::delete('/films/{film}/watchlist', [UserFilmController::class, 'removeFromWatchlist'])->name('films.watchlist.remove');
 });
