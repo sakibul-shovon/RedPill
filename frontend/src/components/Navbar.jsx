@@ -30,7 +30,10 @@ const Navbar = () => {
         <Link to="/landing" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Discover</Link>
         <Link to="/ai" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Ai</Link>
         {logged && (
-          <Link to="/watchlist" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Watchlist</Link>
+          <>
+            <Link to="/watchlist" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Watchlist</Link>
+            <Link to="/profile" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Profile</Link>
+          </>
         )}
 
         <button onClick={toggleTheme} className="px-3 py-1 rounded bg-white/5 text-gray-200 shadow-sm hover:brightness-105 transition" title="Toggle theme">

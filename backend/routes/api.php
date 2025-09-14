@@ -31,6 +31,11 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+// User Profile route
+Route::middleware('auth:api')->group(function () {
+    Route::get('/profile', [\App\Http\Controllers\UserController::class, 'profile'])->name('user.profile');
+});
+
 // Test route
 Route::get('/hello', fn() => response()->json(['message' => 'Hello from Laravel!']));
 
