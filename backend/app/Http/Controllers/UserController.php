@@ -11,7 +11,7 @@ class UserController extends Controller
     {
         // Get the authenticated user with relationships
         $user = $request->user()->load(['films', 'reviews', 'comments', 'likedReviews']);
-        
+
         return response()->json([
             'status' => 'success',
             'data' => [
@@ -30,5 +30,25 @@ class UserController extends Controller
                 ]
             ]
         ], 200);
+    }
+
+    public function search(Request $request)
+    {
+        $query = $request->query('query');
+        $userId = $request->user()->id; // currently authenticated user
+
+        if (!$query) {
+            return response()->json([], 200); // empty result if no query
+        }
+
+        $users = User::where('id', '!=', $userId) // exclude self
+            ->where(function ($q) use ($query) {
+                $q->where('name', 'like', "%{$query}%")
+                    ->orWhere('username', 'like', "%{$query}%");
+            })
+            ->limit(20) // optional: limit results
+            ->get(['id', 'name', 'username']); // return only needed fields
+
+        return response()->json($users);
     }
 }

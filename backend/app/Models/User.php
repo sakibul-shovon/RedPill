@@ -57,4 +57,24 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Review::class, 'review_likes')->withTimestamps();
     }
+
+    public function sentRequests()
+    {
+        return $this->hasMany(Friendship::class, 'requester_id');
+    }
+
+    // Friend requests received by this user
+    public function receivedRequests()
+    {
+        return $this->hasMany(Friendship::class, 'receiver_id');
+    }
+
+    // Get accepted friends
+    public function friends()
+    {
+        return $this->belongsToMany(User::class, 'friendships', 'requester_id', 'receiver_id')
+            ->wherePivot('status', 'accepted')
+            ->withTimestamps()
+            ->withPivot('status');
+    }
 }
