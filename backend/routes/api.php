@@ -80,6 +80,7 @@ Route::middleware(['auth:api', 'throttle:10,1'])->group(function () {
 
     // Comments
     Route::post('/reviews/{review}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::put('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
 

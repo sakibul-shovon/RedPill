@@ -13,11 +13,17 @@ const formatDate = (dateString) => {
 };
 
 export function ReviewCard({ review, onUpdate, onDelete, defaultShowComments = false, isInDialog = false, onClick }) {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, isAuthenticated } = useAuth();
   
   const handleClick = (e) => {
     if (isInDialog || !onClick) return;
     onClick(e);
+  };
+
+  // Check if current user is the owner
+  const isOwner = (ownerId) => {
+    if (!isAuthenticated || !currentUser) return false;
+    return currentUser.id === ownerId;
   };
   const [isEditing, setIsEditing] = useState(false);
   const [editedContent, setEditedContent] = useState(review.content);
@@ -28,6 +34,8 @@ export function ReviewCard({ review, onUpdate, onDelete, defaultShowComments = f
   const [likesCount, setLikesCount] = useState(review.likes_count || 0);
   const [hasLiked, setHasLiked] = useState(review.user_has_liked || false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingCommentId, setEditingCommentId] = useState(null);
+  const [editedCommentText, setEditedCommentText] = useState('');
 
   const handleLike = async () => {
     if (!isLoggedIn()) {
@@ -104,6 +112,32 @@ export function ReviewCard({ review, onUpdate, onDelete, defaultShowComments = f
     }
   };
 
+  const handleStartEditComment = (comment) => {
+    setEditingCommentId(comment.id);
+    setEditedCommentText(comment.content);
+  };
+
+  const handleUpdateComment = async (commentId) => {
+    if (!isLoggedIn() || !editedCommentText.trim()) return;
+    setIsSubmitting(true);
+    try {
+      const response = await api.put(`/comments/${commentId}`, {
+        content: editedCommentText.trim()
+      });
+      
+      setComments(comments.map(c => 
+        c.id === commentId ? { ...c, content: editedCommentText.trim() } : c
+      ));
+      
+      setEditingCommentId(null);
+      setEditedCommentText('');
+    } catch (error) {
+      console.error('Failed to update comment:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <motion.div
       layout
@@ -121,19 +155,27 @@ export function ReviewCard({ review, onUpdate, onDelete, defaultShowComments = f
             <span className="text-gray-900 dark:text-white font-semibold">{review.user?.name || 'Anonymous User'}</span>
             <span className="text-gray-500 dark:text-gray-400 text-sm">{formatDate(review.created_at)}</span>
           </div>
-          {isLoggedIn() && review.user_id === parseInt(localStorage.getItem('userId')) && (
+          {isLoggedIn() && isOwner(review.user_id) && (
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsEditing(!isEditing)}
-                className="text-blue-500 hover:text-blue-600 text-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-blue-500 hover:text-blue-600 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-800/30 rounded-md transition-colors"
+                title="Edit review"
               >
-                Edit
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+                <span>Edit</span>
               </button>
               <button
                 onClick={handleDelete}
-                className="text-red-500 hover:text-red-600 text-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-800/30 rounded-md transition-colors"
+                title="Delete review"
               >
-                Delete
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+                <span>Delete</span>
               </button>
             </div>
           )}
@@ -298,16 +340,61 @@ export function ReviewCard({ review, onUpdate, onDelete, defaultShowComments = f
                           {formatDate(comment.created_at)}
                         </span>
                       </div>
-                      {isLoggedIn() && comment.user_id === parseInt(localStorage.getItem('userId')) && (
-                        <button
-                          onClick={() => handleDeleteComment(comment.id)}
-                          className="text-red-500 hover:text-red-600 text-xs"
-                        >
-                          Delete
-                        </button>
+                      {isLoggedIn() && isOwner(comment.user_id) && (
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => handleStartEditComment(comment)}
+                            className="flex items-center gap-1 px-2 py-1 text-xs text-blue-500 hover:text-blue-600 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-800/30 rounded transition-colors"
+                            title="Edit comment"
+                          >
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                              <path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            onClick={() => handleDeleteComment(comment.id)}
+                            className="flex items-center gap-1 px-2 py-1 text-xs text-red-500 hover:text-red-600 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-800/30 rounded transition-colors"
+                            title="Delete comment"
+                          >
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                              <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
+                            <span>Delete</span>
+                          </button>
+                        </div>
                       )}
                     </div>
-                    <p className="text-gray-700 dark:text-gray-300">{comment.content}</p>
+                    {editingCommentId === comment.id ? (
+                      <div className="space-y-2">
+                        <textarea
+                          value={editedCommentText}
+                          onChange={(e) => setEditedCommentText(e.target.value)}
+                          rows={2}
+                          className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm placeholder-gray-400 dark:placeholder-gray-500"
+                        />
+                        <div className="flex justify-end gap-2">
+                          <button
+                            onClick={() => {
+                              setEditingCommentId(null);
+                              setEditedCommentText('');
+                            }}
+                            className="px-2 py-1 rounded text-xs text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            onClick={() => handleUpdateComment(comment.id)}
+                            disabled={isSubmitting || !editedCommentText.trim()}
+                            className="px-2 py-1 rounded bg-blue-500 text-white text-xs hover:bg-blue-600 disabled:opacity-50"
+                          >
+                            {isSubmitting ? 'Saving...' : 'Save'}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-gray-700 dark:text-gray-300">{comment.content}</p>
+                    )}
                   </div>
                 ))}
               </div>

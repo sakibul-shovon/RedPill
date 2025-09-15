@@ -1,7 +1,12 @@
 export const storeToken = (token) => localStorage.setItem('token', token);
 export const getToken = () => localStorage.getItem('token');
-export const removeToken = () => localStorage.removeItem('token');
+export const removeToken = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('userId');
+};
 export const isLoggedIn = () => !!getToken();
+export const storeUserId = (id) => localStorage.setItem('userId', id.toString());
+export const getUserId = () => parseInt(localStorage.getItem('userId'));
 
 // Function to get authorization header for API requests
 export const getAuthHeader = () => {
