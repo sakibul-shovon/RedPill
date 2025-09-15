@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getUserProfile } from '../api/userApi';
+import { usersApi } from '../api/usersApi';
 import { getWatchlist } from '../api/watchlist';
 import { Link } from 'react-router-dom';
 import { FaFilm, FaStar, FaComment, FaThumbsUp, FaUserCircle, FaBookmark } from 'react-icons/fa';
@@ -28,7 +28,7 @@ export default function UserProfile() {
     const fetchProfile = async () => {
         console.log('Fetching profile...');
         try {
-            const response = await getUserProfile();
+            const response = await usersApi.getProfile();
             console.log('Profile response:', response);
             setProfile(response.data.user);
             setLoading(false);
