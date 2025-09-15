@@ -1,11 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "../context/AuthContext";
 import api from "../api/api";
 import { getFilm, getFilmReviews } from "../api/films";
 import { addToWatchlist, removeFromWatchlist } from "../api/watchlist";
 import { isLoggedIn } from "../utils/auth"; // <- login check
 import TypewriterEffect from "../components/TypewriterEffect";
+import { ReviewCard } from "../components/ReviewCard";
+import ReviewForm from "../components/ReviewForm";
+import { ReviewDialog } from "../components/ReviewDialog";
 
 // ---------------------------------------------------------------------------
 // Image helpers (TMDB)
@@ -163,35 +167,7 @@ function Stars({ value = 0, outOf = 10 }) {
     </div>
   );
 }
-function ReviewCard({ r }) {
-  const author = r.author || r.user || r.username || "Anonymous";
-  const content = r.content || r.review || r.text || "";
-  const rating = r.rating ?? r.score ?? r.stars ?? null;
-  const created = r.created_at || r.createdAt || r.date || null;
 
-  return (
-    <div className="rounded-xl border border-gray-200/5 dark:border-white/10 bg-gray-100/6 dark:bg-white/5 p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 grid place-items-center rounded-full bg-gray-200/5 dark:bg-white/10 text-sm font-semibold text-gray-900 dark:text-white">
-            {String(author).charAt(0).toUpperCase()}
-          </div>
-          <div>
-            <p className="text-gray-900 dark:text-white font-semibold leading-tight">{author}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">{formatDate(created)}</p>
-          </div>
-        </div>
-        {rating != null && (
-          <div className="flex items-center gap-2 text-sm">
-            <Stars value={rating} outOf={rating > 5 ? 10 : 5} />
-            <span className="text-gray-700 dark:text-gray-300">{rating > 5 ? (typeof rating === 'number' ? rating.toFixed(1) : rating) : rating}/10</span>
-          </div>
-        )}
-      </div>
-      {content && <p className="mt-3 text-gray-700 dark:text-gray-200 leading-relaxed whitespace-pre-line">{content}</p>}
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------------------
 export default function MovieDetail() {
@@ -204,6 +180,8 @@ export default function MovieDetail() {
   const [images, setImages] = useState([]);
   const [similar, setSimilar] = useState([]);
   const [reviews, setReviews] = useState([]); // NEW
+  const [selectedReview, setSelectedReview] = useState(null);
+  const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [aiSummary, setAiSummary] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
@@ -212,10 +190,7 @@ export default function MovieDetail() {
   const [isTrailerOpen, setTrailerOpen] = useState(false);
   const [trailerKey, setTrailerKey] = useState(null);
 
-  // review form
-  const [reviewText, setReviewText] = useState("");
-  const [reviewRating, setReviewRating] = useState(0);
-  const [submittingReview, setSubmittingReview] = useState(false);
+
 
   // choose a best YouTube key from possible sources
   const pickYouTubeKey = useCallback((m, vids) => {
@@ -374,44 +349,38 @@ export default function MovieDetail() {
     return movie;
   }, [movie]);
 
-  // ====== Share review handler ======
-  const submitReview = async (e) => {
-    e?.preventDefault?.();
-    if (!isLoggedIn()) return;
-    if (!reviewText.trim()) return;
-    setSubmittingReview(true);
+  // ====== Review handlers ======
+  const { user } = useAuth();
+
+  const handleReviewSubmit = async ({ rating, content }) => {
+    if (!user) return;
+    
     try {
-      const payload = {
-        movieId: Number(id),
-        content: reviewText.trim(),
-        rating: reviewRating || undefined,
-      };
-      const res = await api.post("/reviews", payload);
-      // Assume backend returns created review in res.data
-      const created = res?.data ?? null;
-      if (created) {
-        setReviews((prev) => [created, ...(prev || [])]);
-      } else {
-        // fallback: insert a client-side review object
-        setReviews((prev) => [
-          {
-            id: `local-${Date.now()}`,
-            author: "You",
-            content: reviewText.trim(),
-            rating: reviewRating || null,
-            created_at: new Date().toISOString(),
-          },
-          ...(prev || []),
-        ]);
+      const response = await api.post(`/films/${id}/reviews`, {
+        rating,
+        content
+      });
+      
+      if (response.data) {
+        setReviews(prev => [response.data, ...prev]);
       }
-      setReviewText("");
-      setReviewRating(0);
-    } catch (err) {
-      // Could set an error state — keep simple for now
-      console.error("Failed to submit review", err);
-    } finally {
-      setSubmittingReview(false);
+    } catch (error) {
+      console.error('Failed to submit review:', error);
+      throw error;
     }
+  };
+
+  const handleReviewUpdate = async () => {
+    try {
+      const { data } = await api.get(`/films/${id}/reviews`);
+      setReviews(data);
+    } catch (error) {
+      console.error('Failed to refresh reviews:', error);
+    }
+  };
+
+  const handleReviewDelete = (reviewId) => {
+    setReviews(prev => prev.filter(r => r.id !== reviewId));
   };
 
   return (
@@ -727,76 +696,49 @@ export default function MovieDetail() {
           <span className="text-sm text-gray-500 dark:text-gray-400">{reviews?.length || 0}</span>
         </div>
 
-        {/* SHARE YOUR REVIEW — show only when logged in */}
-        {isLoggedIn() ? (
-          <form onSubmit={submitReview} className="mb-6 space-y-3">
-            <div className="rounded-xl border border-gray-200/5 dark:border-white/10 bg-gray-100/6 dark:bg-white/5 p-4">
-              <label className="block text-sm font-semibold text-gray-900 dark:text-white">Share your review</label>
-              <textarea
-                value={reviewText}
-                onChange={(e) => setReviewText(e.target.value)}
-                rows={4}
-                placeholder="Write what you thought — be thoughtful and kind."
-                className="mt-2 w-full rounded-md bg-white/5 dark:bg-black/50 border border-gray-200/5 dark:border-white/10 p-3 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-fuchsia-400"
-              />
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="text-sm text-gray-700 dark:text-gray-300">Your rating</div>
-                  <div>
-                    {/* small rating selector for review (disabled if not logged in — but this is only shown when logged in) */}
-                    <div className="flex items-center gap-2">
-                      {Array.from({ length: 10 }).map((_, i) => {
-                        const n = i + 1;
-                        return (
-                          <button
-                            key={n}
-                            type="button"
-                            onClick={() => setReviewRating(n)}
-                            className={`h-6 w-6 text-xs rounded-full flex items-center justify-center ${n <= reviewRating ? "bg-yellow-400 text-black" : "bg-gray-200/6 dark:bg-white/6 text-gray-600 dark:text-gray-300"}`}
-                            aria-label={`Set review rating ${n}`}
-                          >
-                            {n}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
+        {/* Review Form */}
+        <div className="mb-6">
+          <ReviewForm onSubmit={handleReviewSubmit} />
+        </div>
 
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => { setReviewText(""); setReviewRating(0); }}
-                    className="px-3 py-1.5 rounded border border-gray-200/5 dark:border-white/10 text-sm text-gray-700 dark:text-gray-300"
-                  >
-                    Reset
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={submittingReview || !reviewText.trim()}
-                    className="px-4 py-2 rounded bg-fuchsia-600 text-white font-semibold disabled:opacity-60"
-                  >
-                    {submittingReview ? "Posting…" : "Post review"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </form>
-        ) : (
-          <div className="mb-6 rounded-xl border border-gray-200/5 dark:border-white/10 bg-gray-100/6 dark:bg-white/5 p-4">
-            <p className="text-gray-700 dark:text-gray-300">Want to share your thoughts? <Link to="/login" className="text-blue-600 dark:text-blue-400 underline">Sign in</Link> to post a review and rate this film.</p>
-          </div>
-        )}
-
+        {/* Reviews List */}
         {reviews?.length ? (
           <div className="space-y-4">
-            {reviews.map((r, i) => (
-              <ReviewCard key={r.id ?? i} r={r} />
+            {reviews.map((review) => (
+              <ReviewCard
+                key={review.id}
+                review={review}
+                onUpdate={handleReviewUpdate}
+                onDelete={() => handleReviewDelete(review.id)}
+                onClick={() => {
+                  setSelectedReview(review);
+                  setIsReviewDialogOpen(true);
+                }}
+              />
             ))}
           </div>
         ) : (
-          <p className="text-gray-500 dark:text-gray-400">No reviews yet.</p>
+          <p className="text-gray-500 dark:text-gray-400">No reviews yet. Be the first to share your thoughts!</p>
         )}
+
+        {/* Review Dialog */}
+        <AnimatePresence>
+          {isReviewDialogOpen && selectedReview && (
+            <ReviewDialog
+              review={selectedReview}
+              onClose={() => {
+                setIsReviewDialogOpen(false);
+                setSelectedReview(null);
+              }}
+              onUpdate={handleReviewUpdate}
+              onDelete={() => {
+                handleReviewDelete(selectedReview.id);
+                setIsReviewDialogOpen(false);
+                setSelectedReview(null);
+              }}
+            />
+          )}
+        </AnimatePresence>
       </section>
 
       {/* Trailer Modal */}

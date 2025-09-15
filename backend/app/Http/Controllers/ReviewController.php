@@ -55,6 +55,9 @@ class ReviewController extends Controller
             'content' => trim($request->content) ?: null,
         ]);
 
+        // Load the user relationship before returning
+        $review->load('user');
+
         return response()->json($review, 201);
     }
 
@@ -71,6 +74,9 @@ class ReviewController extends Controller
             'rating' => $request->rating,
             'content' => trim($request->content) ?: null,
         ]);
+
+        // Load the user relationship before returning
+        $review->load('user');
 
         return response()->json($review);
     }

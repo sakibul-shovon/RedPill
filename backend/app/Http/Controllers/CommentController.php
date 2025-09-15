@@ -35,10 +35,36 @@ class CommentController extends Controller
             'content' => $request->content,
         ]);
 
+        // Load the user relationship before returning
+        $comment->load('user');
+
         return response()->json($comment, 201);
     }
 
     // Delete own comment (auth)
+    // Update comment
+    public function update(Request $request, $commentId)
+    {
+        $request->validate([
+            'content' => 'required|string',
+        ]);
+
+        $comment = Comment::findOrFail($commentId);
+
+        if ($comment->user_id !== Auth::id()) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        $comment->update([
+            'content' => trim($request->content),
+        ]);
+
+        // Load the user relationship
+        $comment->load('user');
+
+        return response()->json($comment);
+    }
+
     public function destroy($commentId)
     {
         $comment = Comment::findOrFail($commentId);

@@ -1,0 +1,116 @@
+RedPill Review System API Documentation
+=====================================
+
+Authentication Setup
+------------------
+Before using protected endpoints, obtain a token:
+POST /api/login
+Then add the token to all protected requests:
+Header: Authorization: Bearer your_token_here
+
+1. Review Operations
+-------------------
+
+1.1 Create Review (Protected)
+    POST http://localhost:8000/api/films/{film_id}/reviews
+    Headers:
+    - Authorization: Bearer your_token
+    - Content-Type: application/json
+    
+    Body:
+    {
+        "rating": 5,  // Required (1-5)
+        "content": "Your review text here"  // Optional
+    }
+
+1.2 Update Review (Protected)
+    PUT http://localhost:8000/api/reviews/{review_id}
+    Headers:
+    - Authorization: Bearer your_token
+    - Content-Type: application/json
+    
+    Body:
+    {
+        "rating": 4,  // Required (1-5)
+        "content": "Your updated review text"  // Optional
+    }
+
+1.3 Delete Review (Protected)
+    DELETE http://localhost:8000/api/reviews/{review_id}
+    Headers:
+    - Authorization: Bearer your_token
+
+1.4 List Film Reviews (Public)
+    GET http://localhost:8000/api/films/{film_id}/reviews
+
+1.5 Get Single Review (Public)
+    GET http://localhost:8000/api/reviews/{review_id}
+
+1.6 Recent Reviews (Public)
+    GET http://localhost:8000/api/reviews/recent
+
+1.7 User Reviews (Public)
+    GET http://localhost:8000/api/users/{user_id}/reviews
+
+2. Review Likes Operations
+-------------------------
+
+2.1 Like a Review (Protected)
+    POST http://localhost:8000/api/reviews/{review_id}/like
+    Headers:
+    - Authorization: Bearer your_token
+
+2.2 Unlike a Review (Protected)
+    DELETE http://localhost:8000/api/reviews/{review_id}/like
+    Headers:
+    - Authorization: Bearer your_token
+
+3. Comment Operations
+--------------------
+
+3.1 Add Comment (Protected)
+    POST http://localhost:8000/api/reviews/{review_id}/comments
+    Headers:
+    - Authorization: Bearer your_token
+    - Content-Type: application/json
+    
+    Body:
+    {
+        "content": "Your comment text here"  // Required
+    }
+
+3.2 Delete Comment (Protected)
+    DELETE http://localhost:8000/api/comments/{comment_id}
+    Headers:
+    - Authorization: Bearer your_token
+
+3.3 List Comments (Public)
+    GET http://localhost:8000/api/reviews/{review_id}/comments
+
+Important Notes:
+---------------
+1. All write operations (POST, PUT, DELETE) require authentication
+2. Use Bearer token authentication for protected endpoints
+3. The API has a rate limit of 10 requests per minute for authenticated endpoints
+4. All request bodies should use JSON format
+5. Make sure the server is running at http://localhost:8000 (use 'php artisan serve')
+6. Protected endpoints require valid authentication token
+7. Response format is always JSON
+8. For all protected endpoints, make sure to include the Authorization header with a valid Bearer token
+
+Example Flow:
+------------
+1. Login to get token
+2. Use token for authenticated requests
+3. Create a review for a film
+4. Add comments to the review
+5. Like/unlike reviews
+6. Update or delete your own reviews/comments
+
+Error Handling:
+--------------
+- 401: Unauthorized - Invalid or missing token
+- 403: Forbidden - Trying to modify someone else's review/comment
+- 404: Not Found - Invalid review/comment/film ID
+- 422: Validation Error - Invalid request data
+- 429: Too Many Requests - Rate limit exceeded
