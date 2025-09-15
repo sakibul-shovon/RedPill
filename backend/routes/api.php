@@ -12,6 +12,8 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\GenreController;
+use App\Http\Controllers\FriendshipController;
+use App\Http\Controllers\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,13 +29,14 @@ Passport::refreshTokensExpireIn(now()->addDays(30));
 Route::post('/register', [AuthController::class, 'register'])->name('auth.register');
 Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+Route::middleware('auth:api')->get('/user', function (Request $request) {
     return $request->user();
 });
 
 // User Profile route
-Route::middleware('auth:api')->group(function () {
-    Route::get('/profile', [\App\Http\Controllers\UserController::class, 'profile'])->name('user.profile');
+Route::middleware('auth:api')->prefix('users')->group(function () {
+    Route::get('/search', [UserController::class, 'search'])->name('users.search');
+    Route::get('/profile', [UserController::class, 'profile'])->name('user.profile');
 });
 
 // Test route
@@ -82,6 +85,17 @@ Route::middleware(['auth:api', 'throttle:10,1'])->group(function () {
     Route::post('/reviews/{review}/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
+
+Route::middleware('auth:api')->group(function () {
+    Route::get('/friends', [FriendshipController::class, 'list']);
+    Route::get('/friends/pending', [FriendshipController::class, 'pending']);
+    Route::get('/friends/outgoing', [FriendshipController::class, 'outgoing']);
+    Route::post('/friends/{user}/request', [FriendshipController::class, 'sendRequest']);
+    Route::post('/friends/{id}/accept', [FriendshipController::class, 'acceptRequest']);
+    Route::post('/friends/{id}/decline', [FriendshipController::class, 'declineRequest']);
+    Route::delete('/friends/{id}', [FriendshipController::class, 'remove']);
+});
+
 
 // Publicly accessible reviews + comments
 Route::get('/reviews/{review}/comments', [CommentController::class, 'index'])->name('comments.index'); // Specific first
