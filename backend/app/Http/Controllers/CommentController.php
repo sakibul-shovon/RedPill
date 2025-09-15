@@ -35,6 +35,9 @@ class CommentController extends Controller
             'content' => $request->content,
         ]);
 
+        // Load the user relationship before returning
+        $comment->load('user');
+
         return response()->json($comment, 201);
     }
 

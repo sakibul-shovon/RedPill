@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from "r
 import Navbar from "./components/Navbar";
 import { isLoggedIn } from "./utils/auth";
 import Chatbot from "./components/Chatbot";
+import { AuthProvider } from "./context/AuthContext";
 import Landing from "./pages/Landing";
 import Search from "./pages/Search";
 import Dashboard from "./pages/Dashboard";
@@ -18,25 +19,27 @@ import UserProfile from "./pages/UserProfile";
 
 export default function App() {
   return (
-    <Router>
-  <NavbarVisibility />
-      <Routes>
-  <Route path="/" element={isLoggedIn() ? <Navigate to="/dashboard" replace /> : <Landing />} />
-        <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
-        <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
-        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-  <Route path="/movies/:id" element={<MovieDetails />} />
-  <Route path="/search" element={<Search />} />
-        <Route path="/reviews/:id" element={<ReviewDetails />} />
-        <Route path="/watchlist" element={<Watchlist />} />
-        <Route path="/ai" element={<AIRecommendations />} />
-        <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
-  {/* handle occasional bad links or encoded names */}
-  <Route path="/AI Recommendation" element={<Navigate to="/ai" replace />} />
-  <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-  <GlobalChatbotVisibility />
-    </Router>
+    <AuthProvider>
+      <Router>
+        <NavbarVisibility />
+        <Routes>
+          <Route path="/" element={isLoggedIn() ? <Navigate to="/dashboard" replace /> : <Landing />} />
+          <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+          <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/movies/:id" element={<MovieDetails />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/reviews/:id" element={<ReviewDetails />} />
+          <Route path="/watchlist" element={<Watchlist />} />
+          <Route path="/ai" element={<AIRecommendations />} />
+          <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+          {/* handle occasional bad links or encoded names */}
+          <Route path="/AI Recommendation" element={<Navigate to="/ai" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <GlobalChatbotVisibility />
+      </Router>
+    </AuthProvider>
   );
 }
 
