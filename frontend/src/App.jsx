@@ -1,4 +1,5 @@
 import React from "react";
+import { AuthProvider } from "./context/AuthContext";
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { isLoggedIn } from "./utils/auth";
@@ -23,9 +24,10 @@ import PublicRoute from "./components/PublicRoute";
 
 export default function App() {
   return (
-    <Router>
-      <NavbarVisibility />
-      <Routes>
+    <AuthProvider>
+      <Router>
+        <NavbarVisibility />
+        <Routes>
         <Route
           path="/"
           element={isLoggedIn() ? <Navigate to="/dashboard" replace /> : <Landing />}
@@ -84,6 +86,7 @@ export default function App() {
       </Routes>
       <GlobalChatbotVisibility />
     </Router>
+    </AuthProvider>
   );
 }
 
