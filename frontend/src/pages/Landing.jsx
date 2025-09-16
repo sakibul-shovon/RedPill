@@ -78,14 +78,14 @@ function RowCarousel({ title, to, items = [], loading = false, onCardClick }) {
           className="absolute left-1 top-1/2 -translate-y-1/2 z-10 hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/20 backdrop-blur hover:bg-white/20"
           aria-label="Scroll left"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" className="text-gray-900 dark:text-white"><path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" className="text-gray-900 dark:text-white"><path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" /></svg>
         </button>
         <button
           onClick={() => scrollBy(360)}
           className="absolute right-1 top-1/2 -translate-y-1/2 z-10 hidden md:flex h-9 w-9 items-center justify-center rounded-full bg-white/10 dark:bg-white/5 border border-gray-200 dark:border-white/20 backdrop-blur hover:bg-white/20"
           aria-label="Scroll right"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" className="text-gray-900 dark:text-white"><path fill="currentColor" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" className="text-gray-900 dark:text-white"><path fill="currentColor" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z" /></svg>
         </button>
 
         <div
@@ -94,13 +94,13 @@ function RowCarousel({ title, to, items = [], loading = false, onCardClick }) {
         >
           {loading
             ? Array.from({ length: 10 }).map((_, i) => (
-                <div key={i} className="min-w-[160px] max-w-[160px] snap-start"><SkeletonCard /></div>
-              ))
+              <div key={i} className="min-w-[160px] max-w-[160px] snap-start"><SkeletonCard /></div>
+            ))
             : items.map((m) => (
-                <div key={m.id} className="min-w-[160px] max-w-[160px] snap-start">
-                  <MovieCard movie={m} onClick={() => onCardClick?.(m)} />
-                </div>
-              ))}
+              <div key={m.id} className="min-w-[160px] max-w-[160px] snap-start">
+                <MovieCard movie={m} onClick={() => onCardClick?.(m)} />
+              </div>
+            ))}
         </div>
       </div>
     </section>
@@ -126,7 +126,7 @@ export default function Landing() {
   const [topRated, setTopRated] = useState([]);
   const [genres, setGenres] = useState([]);
 
-  const [loading, setLoading] = useState({ trending: true, topRated: true, recommended: true, genres: true});
+  const [loading, setLoading] = useState({ trending: true, topRated: true, recommended: true, genres: true });
   const [searchTerm, setSearchTerm] = useState("");
   const [gotQuote, setGotQuote] = useState(null);
 
@@ -206,14 +206,19 @@ export default function Landing() {
 
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="relative z-10 w-full max-w-7xl mx-auto px-6 h-full flex items-center">
           <div className="max-w-2xl">
-            <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-gray-900 dark:text-white bg-white/10 border border-gray-200 dark:border-white/20 px-2 py-1 rounded mb-2">Featured This Week</span>
-            <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">{featured.title}</h1>
-            <p className="text-gray-700 dark:text-gray-300 mt-2">{featured.year} {featured.genres?.length ? <>• {featured.genres.join(", ")}</> : null}</p>
-            {featured.overview ? <p className="text-gray-700 dark:text-gray-300/95 mt-3 leading-relaxed line-clamp-4">{featured.overview}</p> : null}
+            <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-white bg-black/40 border border-white/20 px-2 py-1 rounded mb-2">
+              Featured This Week
+            </span>
+
+            <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight">{featured.title}</h1>
+
+            <p className="text-white/80 mt-2">{featured.year} {featured.genres?.length ? <>• {featured.genres.join(", ")}</> : null}</p>
+
+            <p className="text-white/80 mt-3 leading-relaxed line-clamp-4">{featured.overview}</p>
 
             <div className="mt-5 flex flex-wrap gap-3 items-center">
               <Link to={`/movies/${featured.id}`} className="px-5 py-2 rounded-md bg-yellow-400 text-black font-semibold shadow hover:bg-yellow-300">View Details</Link>
-              <Link to="/discover" className="px-4 py-2 rounded-md bg-white/10 border border-gray-200 dark:border-white/20 text-gray-900 dark:text-white hover:bg-white/15">Discover More</Link>
+              <Link to="/discover" className="px-4 py-2 rounded-md bg-white/10 border border-gray-200 dark:border-white/20 text-white dark:text-white hover:bg-white/15">Discover More</Link>
             </div>
           </div>
         </motion.div>
