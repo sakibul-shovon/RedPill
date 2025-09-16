@@ -18,6 +18,11 @@ import Watchlist from "./pages/Watchlist.jsx";
 import UserProfile from "./pages/UserProfile";
 import Friends from "./pages/Friends";
 
+// Placeholder pages for missing routes
+function Placeholder({ title }) {
+  return <div style={{ padding: 40, textAlign: 'center', color: '#888' }}><h1>{title} (Coming Soon)</h1></div>;
+}
+
 // Route wrappers
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
@@ -30,7 +35,7 @@ export default function App() {
         <Routes>
         <Route
           path="/"
-          element={isLoggedIn() ? <Navigate to="/dashboard" replace /> : <Landing />}
+          element={<Landing />}
         />
         <Route
           path="/register"
@@ -56,11 +61,20 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/movies/:id" element={<MovieDetails />} />
-        <Route path="/search" element={<Search />} />
-        <Route path="/reviews/:id" element={<ReviewDetails />} />
-        <Route path="/watchlist" element={<Watchlist />} />
-        <Route path="/ai" element={<AIRecommendations />} />
+  <Route path="/movies/:id" element={<MovieDetails />} />
+  <Route path="/search" element={<Search />} />
+  <Route path="/reviews/:id" element={<ReviewDetails />} />
+  <Route path="/watchlist" element={<Watchlist />} />
+  <Route path="/ai" element={<AIRecommendations />} />
+  {/* Placeholder routes for missing pages */}
+  <Route path="/about" element={<Placeholder title="About" />} />
+  <Route path="/contact" element={<Placeholder title="Contact" />} />
+  <Route path="/terms" element={<Placeholder title="Terms & Conditions" />} />
+  <Route path="/privacy" element={<Placeholder title="Privacy Policy" />} />
+  <Route path="/discover" element={<Placeholder title="Discover" />} />
+  <Route path="/trending" element={<Placeholder title="Trending" />} />
+  <Route path="/top-rated" element={<Placeholder title="Top Rated" />} />
+  <Route path="/recommendations" element={<Placeholder title="Recommendations" />} />
         <Route
           path="/profile"
           element={
@@ -90,18 +104,9 @@ export default function App() {
   );
 }
 
-// Show Navbar on main pages including friends
+// Always show Navbar on all pages
 function NavbarVisibility() {
-  const { pathname } = useLocation();
-  const show =
-    pathname === "/" ||
-    pathname === "/dashboard" ||
-    pathname === "/search" ||
-    pathname === "/ai" ||
-    pathname === "/watchlist" ||
-    pathname.startsWith("/watchlist/") ||
-    pathname === "/friends"; // ✅ include friends
-  return show ? <Navbar /> : null;
+  return <Navbar />;
 }
 
 // Hide Chatbot only on login/register

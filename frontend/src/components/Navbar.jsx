@@ -22,12 +22,7 @@ const Navbar = () => {
 
       <div className="flex items-center gap-4">
         
-        {logged && (
-          <>
-            <Link to="/dashboard" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Home</Link>
-          </>
-        )}
-        <Link to="/landing" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Discover</Link>
+        <Link to="/" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Home</Link>
         <Link to="/ai" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Ai</Link>
         {logged && (
           <>
@@ -42,7 +37,7 @@ const Navbar = () => {
 
         {!logged ? (
           <>
-            <Link to="/login?redirect=/dashboard" className="text-sm px-3 py-1 rounded-md text-gray-200 hover:bg-white/5 transition">Sign In</Link>
+            <Link to="/login" className="text-sm px-3 py-1 rounded-md text-gray-200 hover:bg-white/5 transition">Sign In</Link>
             <Link to="/register" className="text-sm px-3 py-1 rounded-md bg-yellow-500 text-black font-semibold hover:bg-yellow-600">Sign Up</Link>
           </>
         ) : (

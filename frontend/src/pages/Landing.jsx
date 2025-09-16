@@ -128,6 +128,7 @@ export default function Landing() {
 
   const [loading, setLoading] = useState({ trending: true, topRated: true, recommended: true, genres: true});
   const [searchTerm, setSearchTerm] = useState("");
+  const [gotQuote, setGotQuote] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -152,6 +153,19 @@ export default function Landing() {
         // errors swallowed per-call
       }
     })();
+  }, []);
+
+  useEffect(() => {
+    fetch('https://api.gameofthronesquotes.xyz/v1/random')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          setGotQuote(data[0]);
+        } else if (data.sentence) {
+          setGotQuote(data);
+        }
+      })
+      .catch(() => setGotQuote(null));
   }, []);
 
   const featured = useMemo(() => {
@@ -251,7 +265,7 @@ export default function Landing() {
         {genres.length > 0 && (
           <section className="mb-10">
             <SectionHeader title="Browse by Genre" />
-            <div className="flex flex-wrap gap-3 p-4 rounded-xl bg-gray-50 dark:bg-white/3 border border-gray-200 dark:border-white/10">
+            <div className="flex flex-wrap gap-3 p-4 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-white/10">
               {genres.map((g) => (
                 <GenrePill key={g.id} genre={g} onClick={() => navigate(`/search?genre=${g.id}`)} />
               ))}
@@ -266,6 +280,14 @@ export default function Landing() {
             <Link to="/terms" className="hover:underline">Terms</Link>
             <Link to="/privacy" className="hover:underline">Privacy</Link>
           </div>
+          {gotQuote && (
+            <div className="mt-4 italic text-base text-gray-800 dark:text-gray-200">
+              <span>❝{gotQuote.sentence}❞</span>
+              {gotQuote.character && (
+                <span className="block mt-1 text-xs text-gray-500 dark:text-gray-400">— {gotQuote.character.name}</span>
+              )}
+            </div>
+          )}
           <p className="mt-3 text-gray-500 dark:text-gray-500">&copy; {new Date().getFullYear()} RedPill. All rights reserved.</p>
         </footer>
       </div>

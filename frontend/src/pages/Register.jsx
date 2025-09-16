@@ -82,8 +82,8 @@ export default function Register() {
           ? res.headers.authorization.split(" ")[1]
           : undefined);
 
-      if (token) storeToken(token);
-      navigate("/dashboard");
+  if (token) storeToken(token);
+  navigate("/");
     } catch (err) {
       const data = err?.response?.data;
       const fieldErrors =

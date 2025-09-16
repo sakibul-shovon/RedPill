@@ -22,8 +22,8 @@ export default function Login() {
     setLoading(true);
     try {
       const response = await api.post("/login", formData);
-      storeToken(response.data.token);
-      navigate("/dashboard");
+  storeToken(response.data.token);
+  navigate("/");
     } catch (err) {
       if (err?.response?.data) {
         setError(err.response.data.message || "Login failed");
@@ -172,7 +172,7 @@ export default function Login() {
               <button type="button" className="hover:underline" onClick={() => navigate("/forgot-password")}>
                 Forgot password?
               </button>
-              <button type="button" className="text-red-600 hover:underline" onClick={() => navigate("/signup")}>
+              <button type="button" className="text-red-600 hover:underline" onClick={() => navigate("/register")}> 
                 Create account
               </button>
             </div>
