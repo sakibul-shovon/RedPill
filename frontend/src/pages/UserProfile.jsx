@@ -64,19 +64,19 @@ export default function UserProfile() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-900 pt-20 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-white dark:bg-gray-900 pt-20 px-4 sm:px-6 lg:px-8 text-gray-900 dark:text-gray-100">
             <div className="max-w-4xl mx-auto">
                 {/* Profile Header */}
-                <div className="bg-gray-800 rounded-lg shadow-xl p-6 mb-6">
+                <div className="bg-gray-100 dark:bg-gray-800 rounded-lg shadow-xl p-6 mb-6">
                     <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
-                        <div className="w-32 h-32 bg-gray-700 rounded-full flex items-center justify-center">
+                        <div className="w-32 h-32 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
                             <FaUserCircle className="w-24 h-24 text-gray-400" />
                         </div>
                         <div className="flex-1 text-center md:text-left">
-                            <h1 className="text-3xl font-bold text-white mb-2">{profile.name}</h1>
+                            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{profile.name}</h1>
                             <p className="text-red-500 text-lg mb-1">@{profile.username}</p>
-                            <p className="text-gray-400">{profile.email}</p>
-                            <p className="text-sm text-gray-500 mt-2">
+                            <p className="text-gray-600 dark:text-gray-400">{profile.email}</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
                                 Member since {new Date(profile.created_at).toLocaleDateString()}
                             </p>
                         </div>
@@ -108,24 +108,24 @@ export default function UserProfile() {
                 </div>
 
                 {/* Watchlist Section */}
-                <div className="bg-gray-800 rounded-lg shadow-xl p-6 mb-6">
+                <div className="bg-gray-100 dark:bg-gray-800 rounded-lg shadow-xl p-6 mb-6">
                     <div className="flex items-center mb-4">
                         <FaBookmark className="text-red-500 w-6 h-6 mr-2" />
-                        <h2 className="text-xl font-semibold text-white">My Watchlist</h2>
+                        <h2 className="text-xl font-semibold text-gray-900 dark:text-white">My Watchlist</h2>
                     </div>
                     {watchlist.length === 0 ? (
-                        <p className="text-gray-400">No movies in your watchlist yet.</p>
+                        <p className="text-gray-600 dark:text-gray-400">No movies in your watchlist yet.</p>
                     ) : (
                         <div className="space-y-2">
                             {watchlist.map((movie) => (
                                 <Link 
                                     to={`/movies/${movie.id}`} 
                                     key={movie.id}
-                                    className="flex items-center justify-between p-3 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors duration-200"
+                                    className="flex items-center justify-between p-3 bg-gray-200 dark:bg-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors duration-200"
                                 >
                                     <div className="flex-1">
-                                        <h3 className="text-white font-medium">{movie.title}</h3>
-                                        <p className="text-gray-400 text-sm">{movie.year}</p>
+                                        <h3 className="text-gray-900 dark:text-white font-medium">{movie.title}</h3>
+                                        <p className="text-gray-600 dark:text-gray-400 text-sm">{movie.year}</p>
                                     </div>
                                     <FaFilm className="text-red-500 w-4 h-4 ml-2" />
                                 </Link>
@@ -135,8 +135,8 @@ export default function UserProfile() {
                 </div>
 
                 {/* Role Badge */}
-                <div className="bg-gray-800 rounded-lg shadow-xl p-6">
-                    <h2 className="text-xl font-semibold text-white mb-4">Account Status</h2>
+                <div className="bg-gray-100 dark:bg-gray-800 rounded-lg shadow-xl p-6">
+                    <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Account Status</h2>
                     <div className="flex items-center space-x-4">
                         <span className={`px-4 py-2 rounded-full text-sm font-semibold
                             ${profile.role === 1 ? 'bg-red-600 text-white' : 'bg-blue-600 text-white'}`}>
@@ -156,14 +156,14 @@ export default function UserProfile() {
 
 function StatCard({ icon, title, value }) {
     return (
-        <div className="bg-gray-800 rounded-lg shadow-xl p-6">
+        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-none rounded-lg shadow-md p-6 transition-colors duration-300">
             <div className="flex items-center justify-between">
                 <div className="text-red-500">
                     {icon}
                 </div>
                 <div className="text-right">
-                    <p className="text-2xl font-bold text-white">{value}</p>
-                    <p className="text-sm text-gray-400">{title}</p>
+                    <p className="text-2xl font-bold text-gray-900 dark:text-white">{value}</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">{title}</p>
                 </div>
             </div>
         </div>
