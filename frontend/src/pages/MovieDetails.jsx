@@ -10,6 +10,8 @@ import TypewriterEffect from "../components/TypewriterEffect";
 import { ReviewCard } from "../components/ReviewCard";
 import ReviewForm from "../components/ReviewForm";
 import { ReviewDialog } from "../components/ReviewDialog";
+import { generateQuiz, saveQuizScore, getQuizScore } from "../services/quiz";
+import QuizModal from "../components/QuizModal";
 
 // ---------------------------------------------------------------------------
 // Image helpers (TMDB)
@@ -185,6 +187,12 @@ export default function MovieDetail() {
   const [loading, setLoading] = useState(true);
   const [aiSummary, setAiSummary] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
+  
+  // Quiz related state
+  const [isQuizOpen, setQuizOpen] = useState(false);
+  const [quizQuestions, setQuizQuestions] = useState([]);
+  const [quizLoading, setQuizLoading] = useState(false);
+  const [previousScore, setPreviousScore] = useState(null);
 
   // trailer modal state
   const [isTrailerOpen, setTrailerOpen] = useState(false);
@@ -239,6 +247,39 @@ export default function MovieDetail() {
 
   const [isTypingComplete, setIsTypingComplete] = useState(true);
   
+  // Quiz handlers
+  const handleStartQuiz = async () => {
+    if (!movie || quizLoading) return;
+    
+    setQuizLoading(true);
+    try {
+      const questions = await generateQuiz(movie);
+      setQuizQuestions(questions);
+      setQuizOpen(true);
+    } catch (error) {
+      console.error("Failed to generate quiz:", error);
+      // You could show an error toast here
+    } finally {
+      setQuizLoading(false);
+    }
+  };
+
+  const handleQuizComplete = (score) => {
+    if (!movie?.id) return;
+    saveQuizScore(movie.id, score, quizQuestions.length);
+    setPreviousScore({ score, total: quizQuestions.length });
+  };
+
+  // Load previous quiz score on mount
+  useEffect(() => {
+    if (movie?.id) {
+      const score = getQuizScore(movie.id);
+      if (score) {
+        setPreviousScore(score);
+      }
+    }
+  }, [movie?.id]);
+
   const handleAISummary = async () => {
     if (aiLoading || !movie) return;
     
@@ -450,6 +491,42 @@ export default function MovieDetail() {
                 <div>
                   <RatingWidget onSubmit={handleRate} disabled={!isLoggedIn()} />
                   {!isLoggedIn() && <div className="text-xs text-gray-500 mt-1">Please <Link to="/login" className="text-blue-600 dark:text-blue-400 underline">sign in</Link> to rate.</div>}
+                </div>
+
+                {/* Quiz Button */}
+                <div className="flex flex-col items-start">
+                  <button 
+                    onClick={handleStartQuiz}
+                    disabled={quizLoading || !isLoggedIn()}
+                    className="px-4 py-2 rounded bg-purple-600 text-white font-semibold hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  >
+                    {quizLoading ? (
+                      <>
+                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                        </svg>
+                        <span>Generating Quiz...</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        <span>Take Movie Quiz</span>
+                      </>
+                    )}
+                  </button>
+                  {previousScore && (
+                    <div className="text-xs text-gray-500 mt-1">
+                      Previous score: {previousScore.score}/{previousScore.total}
+                    </div>
+                  )}
+                  {!isLoggedIn() && (
+                    <div className="text-xs text-gray-500 mt-1">
+                      Please <Link to="/login" className="text-blue-600 dark:text-blue-400 underline">sign in</Link> to take quiz
+                    </div>
+                  )}
                 </div>
 
                 <button onClick={() => navigator?.share && navigator.share({ title: hero.title, url: window.location.href })} className="px-3 py-1.5 rounded bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/20 text-sm hover:bg-gray-100/20">Share</button>
@@ -787,6 +864,16 @@ export default function MovieDetail() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Quiz Modal */}
+      <QuizModal
+        isOpen={isQuizOpen}
+        onClose={() => setQuizOpen(false)}
+        questions={quizQuestions}
+        movieTitle={movie?.title}
+        onComplete={handleQuizComplete}
+        isLoading={quizLoading}
+      />
     </div>
   );
 }
