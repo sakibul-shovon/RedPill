@@ -23,6 +23,14 @@ done
 
 echo "MySQL is ready!"
 
+# ==============================
+# Generate Passport keys if missing
+# ==============================
+if [ ! -f storage/oauth-private.key ] || [ ! -f storage/oauth-public.key ]; then
+    echo "Generating Passport keys..."
+    php artisan passport:keys --force
+fi
+
 # Run migrations safely
 php artisan migrate --force
 
