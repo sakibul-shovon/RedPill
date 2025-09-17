@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../api/api';
 import { HiOutlineSearch, HiOutlineUserRemove, HiOutlineUserAdd } from 'react-icons/hi';
 import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 const roleColor = (role) =>
   role === 1
@@ -60,9 +61,14 @@ const AdminDashboard = () => {
   const totalPages = Math.ceil(filteredUsers.length / pageSize);
   const paginatedUsers = filteredUsers.slice((page - 1) * pageSize, page * pageSize);
 
-  if (!user || user.role !== 1) {
-    return <div className="text-center mt-10 text-red-500">Access denied. Admins only.</div>;
-  }
+  // Import useNavigate at the top
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!user || user.role !== 1) {
+      navigate('/'); // Redirect to home/landing page
+    }
+  }, [user, navigate]);
 
   return (
   <div className="min-h-screen w-full max-w-5xl mx-auto px-4 py-8 mt-24">
