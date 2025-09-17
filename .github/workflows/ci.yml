@@ -5,6 +5,7 @@ on:
     branches: [ "dev" ]
   pull_request:
     branches: [ "dev" ]
+  workflow_dispatch:   # allows manual trigger from GitHub Actions UI
 
 jobs:
   # ---------- FRONTEND ----------
@@ -33,7 +34,6 @@ jobs:
 
       - name: Build
         run: npm run build --if-present
-
 
   # ---------- BACKEND ----------
   backend:
@@ -66,7 +66,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: mbstring, bcmath, intl, mysql
+          extensions: mbstring, bcmath, intl, pdo_mysql
           coverage: none
 
       - name: Cache Composer dependencies
@@ -79,11 +79,23 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-progress --no-interaction --prefer-dist
 
-      - name: Copy .env.example → .env
-        run: cp .env.example .env
+      - name: Prepare .env for CI
+        run: |
+          cp .env.example .env
+          echo "APP_ENV=testing" >> .env
+          echo "APP_DEBUG=true" >> .env
+          echo "CACHE_DRIVER=file" >> .env
+          echo "SESSION_DRIVER=file" >> .env
+          echo "QUEUE_CONNECTION=sync" >> .env
+          echo "DB_CONNECTION=mysql" >> .env
+          echo "DB_HOST=127.0.0.1" >> .env
+          echo "DB_PORT=3306" >> .env
+          echo "DB_DATABASE=laravel_test" >> .env
+          echo "DB_USERNAME=root" >> .env
+          echo "DB_PASSWORD=root" >> .env
 
       - name: Generate app key
-        run: php artisan key:generate
+        run: php artisan key:generate --ansi
 
       - name: Run migrations
         run: php artisan migrate --force
