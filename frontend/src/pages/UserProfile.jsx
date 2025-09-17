@@ -11,7 +11,7 @@ export default function UserProfile() {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        console.log('UserProfile component mounted');
+        // console.log('UserProfile component mounted');
         fetchProfile();
         fetchWatchlist();
     }, []);
@@ -26,10 +26,10 @@ export default function UserProfile() {
     };
 
     const fetchProfile = async () => {
-        console.log('Fetching profile...');
+        // console.log('Fetching profile...');
         try {
             const response = await usersApi.getProfile();
-            console.log('Profile response:', response);
+           // console.log('Profile response:', response);
             setProfile(response.data.user);
             setLoading(false);
         } catch (err) {
