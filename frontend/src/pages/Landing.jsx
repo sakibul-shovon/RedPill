@@ -9,12 +9,13 @@ const img = {
   poster: (path) =>
     path ? `https://image.tmdb.org/t/p/w500${path}` : "https://via.placeholder.com/300x450?text=No+Image",
   backdrop: (path) =>
-    path ? `https://image.tmdb.org/t/p/original${path}` : "https://labuzamovies.com/wp-content/uploads/2016/04/her_trailer_large_verge_medium_landscape.jpg?w=1600&h=900",
+    path ? `https://image.tmdb.org/t/p/original${path}` : "https://www.imdb.com/title/tt0109830/mediaviewer/rm1954748672/?ref_=ext_shr_lnk",
 };
 
 const ratingOf = (m) => {
   const r = m?.rating ?? m?.vote_average;
-  return typeof r === "number" ? r.toFixed(1) : "N/A";
+  const n = parseFloat(r);
+  return !isNaN(n) ? n.toFixed(1) : "N/A";
 };
 
 const yearOf = (m) => (m?.release_date ? m.release_date.slice(0, 4) : "—");
@@ -270,13 +271,21 @@ export default function Landing() {
         {genres.length > 0 && (
           <section className="mb-10">
             <SectionHeader title="Browse by Genre" />
-            <div className="flex flex-wrap gap-3 p-4 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-white/10">
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-5">
               {genres.map((g) => (
-                <GenrePill key={g.id} genre={g} onClick={() => navigate(`/search?genre=${g.id}`)} />
+                <button
+                  key={g.id}
+                  onClick={() => navigate(`/search?genre=${g.id}`)}
+                  className="group text-center rounded-xl border border-gray-200/5 dark:border-white/10 bg-gray-100/6 dark:bg-white/5 p-4 hover:border-gray-300/10 dark:hover:border-white/20 hover:bg-gray-100/20 dark:hover:bg-white/10 transition focus:outline-none focus:ring-2 focus:ring-fuchsia-400/50"
+                >
+                  <p className="text-gray-900 dark:text-white font-semibold line-clamp-2">{g.name}</p>
+                </button>
               ))}
             </div>
           </section>
         )}
+
 
         <footer className="mt-14 border-t border-gray-200/20 dark:border-white/10 pt-6 text-center text-gray-600 dark:text-gray-400 text-sm">
           <div className="flex flex-wrap items-center justify-center gap-4">

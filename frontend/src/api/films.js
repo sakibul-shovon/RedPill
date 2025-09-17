@@ -18,17 +18,33 @@ export const getTopRatedFilms = () => {
 
 export const getGenres = () => api.get('/genres');
 
+// -----------------------------
 // Search endpoints
-export const searchFilms = (query) => {
-  // Backend SearchController expects `query` param
-  return api.get('/search', { params: { query } });
+// -----------------------------
+export const searchFilms = (filters = {}) => {
+  const params = {};
+
+  if (filters.query != null && filters.query !== '') params.query = filters.query;
+  if (filters.genre != null && filters.genre !== '') params.genre = filters.genre;
+  if (filters.year_from != null) params.year_from = Number(filters.year_from);
+  if (filters.year_to != null) params.year_to = Number(filters.year_to);
+  if (filters.rating_from != null) params.rating_from = Number(filters.rating_from);
+  if (filters.rating_to != null) params.rating_to = Number(filters.rating_to);
+  if (filters.sort_by != null) params.sort_by = filters.sort_by;
+
+  return api.get('/search', { params });
+  
 };
+
+
 
 export const getSearchHistory = () => {
   return api.get('/search/history');
 };
 
+// -----------------------------
 // User actions
+// -----------------------------
 export const markWatched = (filmId) => api.post(`/films/${filmId}/watched`);
 export const unmarkWatched = (filmId) => api.delete(`/films/${filmId}/watched`);
 export const addToWatchlist = (filmId) => api.post(`/films/${filmId}/watchlist`);

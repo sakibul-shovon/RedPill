@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { searchFilms, getSearchHistory } from "../api/films";
+import { searchFilms, getSearchHistory, getGenres } from "../api/films";
 
 // -----------------------------
 // Helpers
@@ -32,11 +32,11 @@ function ratingOf(f) {
 
 function SkeletonCard() {
   return (
-    <div className="rounded-xl border border-gray-200/5 dark:border-white/10 bg-gray-100/6 dark:bg-white/5 overflow-hidden">
-      <div className="h-64 w-full bg-gray-200/10 dark:bg-white/6 animate-pulse" />
+    <div className="rounded-xl border border-gray-200/5 dark:border-white/10 bg-gray-100/6 dark:bg-white/5 overflow-hidden animate-pulse">
+      <div className="h-64 w-full bg-gray-200/10 dark:bg-white/6" />
       <div className="p-3 space-y-2">
-        <div className="h-4 w-4/5 bg-gray-200/10 dark:bg-white/6 rounded animate-pulse" />
-        <div className="h-3 w-2/5 bg-gray-200/10 dark:bg-white/6 rounded animate-pulse" />
+        <div className="h-4 w-4/5 bg-gray-200/10 dark:bg-white/6 rounded" />
+        <div className="h-3 w-2/5 bg-gray-200/10 dark:bg-white/6 rounded" />
       </div>
     </div>
   );
@@ -47,53 +47,119 @@ function SkeletonCard() {
 // -----------------------------
 export default function Search() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Query & filters
   const query = useQueryParam("query");
+  const genreParam = useQueryParam("genre");
+  const yearFromParam = useQueryParam("year_from");
+  const yearToParam = useQueryParam("year_to");
+  const ratingFromParam = useQueryParam("rating_from");
+  const ratingToParam = useQueryParam("rating_to");
+  const sortByParam = useQueryParam("sort_by") || "popularity";
+
+  // States
   const [input, setInput] = useState(query);
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState([]);
+  const [genres, setGenres] = useState([]);
 
-  // Keep input in sync when URL changes externally
-  useEffect(() => setInput(query), [query]);
+  const [genre, setGenre] = useState(genreParam);
+  const [yearFrom, setYearFrom] = useState(yearFromParam);
+  const [yearTo, setYearTo] = useState(yearToParam);
+  const [ratingFrom, setRatingFrom] = useState(ratingFromParam);
+  const [ratingTo, setRatingTo] = useState(ratingToParam);
+  const [sortBy, setSortBy] = useState(sortByParam);
 
-  // Fetch results when query changes
+  // Sync input when URL changes externally
+  useEffect(() => {
+    setGenre(genreParam);
+    setYearFrom(yearFromParam);
+    setYearTo(yearToParam);
+    setRatingFrom(ratingFromParam);
+    setRatingTo(ratingToParam);
+    setSortBy(sortByParam);
+  }, [genreParam, yearFromParam, yearToParam, ratingFromParam, ratingToParam, sortByParam]);
+
+  // Fetch genres
+  useEffect(() => {
+    getGenres().then((res) => setGenres(Array.isArray(res.data) ? res.data : []));
+  }, []);
+
+  // Fetch search results
   useEffect(() => {
     let active = true;
-    if (!query) {
+
+    // Construct params from filters and query
+    const params = {};
+    if (input.trim()) params.query = input.trim();
+    if (genre) params.genre = genre;
+    if (yearFrom) params.year_from = Number(yearFrom);
+    if (yearTo) params.year_to = Number(yearTo);
+    if (ratingFrom) params.rating_from = Number(ratingFrom);
+    if (ratingTo) params.rating_to = Number(ratingTo);
+    if (sortBy) params.sort_by = sortBy;
+
+    // If nothing is selected, clear results
+    if (Object.keys(params).length === 0) {
       setResults([]);
       return;
     }
+
     setLoading(true);
-    searchFilms(query)
+
+    searchFilms(params)
       .then((res) => {
         if (!active) return;
-        setResults(Array.isArray(res.data) ? res.data : []);
+        setResults(Array.isArray(res.data.data) ? res.data.data : []);
       })
       .catch(() => {
         if (!active) return;
         setResults([]);
       })
       .finally(() => active && setLoading(false));
+
     return () => {
       active = false;
     };
-  }, [query]);
+  }, [input, genre, yearFrom, yearTo, ratingFrom, ratingTo, sortBy]);
 
-  // Fetch recent search history (once)
+
+  // Fetch recent search history
   useEffect(() => {
     getSearchHistory()
       .then((res) => setHistory(Array.isArray(res.data) ? res.data : []))
       .catch(() => setHistory([]));
   }, []);
 
-  // Submit handler updates URL (triggers effect)
   const onSubmit = (e) => {
     e.preventDefault();
     const q = input.trim();
-    navigate(q ? `/search?query=${encodeURIComponent(q)}` : "/search");
+    const searchParams = new URLSearchParams();
+    if (q) searchParams.set("query", q);
+    if (genre) searchParams.set("genre", genre);
+    if (yearFrom) searchParams.set("year_from", yearFrom);
+    if (yearTo) searchParams.set("year_to", yearTo);
+    if (ratingFrom) searchParams.set("rating_from", ratingFrom);
+    if (ratingTo) searchParams.set("rating_to", ratingTo);
+    if (sortBy) searchParams.set("sort_by", sortBy);
+    navigate(`/search?${searchParams.toString()}`);
   };
 
-  const showEmpty = !loading && query && results.length === 0;
+  const onReset = () => {
+    setInput("");
+    setGenre("");
+    setYearFrom("");
+    setYearTo("");
+    setRatingFrom("");
+    setRatingTo("");
+    setSortBy("popularity");
+    navigate("/search"); // clears query params in URL
+  };
+
+
+  const showEmpty = !loading && results.length === 0 && (query || genre || yearFrom || yearTo || ratingFrom || ratingTo);
 
   const headerTitle = useMemo(() => {
     return query ? `Search Results for “${query}”` : "Search";
@@ -101,78 +167,110 @@ export default function Search() {
 
   return (
     <div className="min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200">
-      {/* Header with big search bar */}
-      <header className="border-b border-gray-200/5 dark:border-white/10 bg-gradient-to-b from-gray-50/60 dark:from-black/60 to-transparent">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-4 text-gray-900 dark:text-white">
+      {/* Main content with top padding to account for global navbar */}
+      <main className="max-w-7xl mx-auto px-6 py-8 pt-32">
+        {/* Header with search bar */}
+        <div className="mb-8">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white mb-4">
             {headerTitle}
           </h1>
 
-          <form onSubmit={onSubmit} className="relative">
+          <form onSubmit={onSubmit} className="flex flex-wrap items-center gap-2">
+            {/* Search input */}
             <input
+              type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Search movies, shows, people…"
-              className="w-full h-12 rounded-xl bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/10 pl-12 pr-28 placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:bg-gray-100/10 dark:focus:bg-white/6 focus:border-fuchsia-400/50 outline-none transition text-gray-900 dark:text-gray-100"
-              aria-label="Search"
+              className="flex-1 min-w-[200px] h-12 rounded-xl bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/10 px-4 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/50"
             />
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
-              <svg viewBox="0 0 24 24" className="h-5 w-5">
-                <path
-                  fill="currentColor"
-                  d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1 0 14 15.5l.27.28v.79L20 22l2-2l-6.5-6.5M10 15a5 5 0 1 1 5-5a5 5 0 0 1-5 5"
-                />
-              </svg>
-            </span>
-            {input && (
+
+            {/* Genre */}
+            <select
+              value={genre}
+              onChange={(e) => setGenre(e.target.value)}
+              className="h-12 rounded-xl bg-gray-100/6 dark:bg-gray-900 border border-gray-200/5 dark:border-white/10 px-3 text-gray-900 dark:text-gray-100 appearance-none"
+            >
+              <option value="">All Genres</option>
+              {genres.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+
+            {/* Year filters */}
+            <input
+              type="number"
+              placeholder="From"
+              value={yearFrom}
+              min="1900"
+              max={new Date().getFullYear()}
+              onChange={(e) => setYearFrom(e.target.value)}
+              className="h-12 rounded-xl bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/10 px-3 w-24 text-gray-900 dark:text-gray-100"
+            />
+            <input
+              type="number"
+              placeholder="To"
+              value={yearTo}
+              min="1900"
+              max={new Date().getFullYear()}
+              onChange={(e) => setYearTo(e.target.value)}
+              className="h-12 rounded-xl bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/10 px-3 w-24 text-gray-900 dark:text-gray-100"
+            />
+
+            {/* Rating filters */}
+            <input
+              type="number"
+              placeholder="Min"
+              value={ratingFrom}
+              min="0"
+              max="10"
+              step="0.1"
+              onChange={(e) => setRatingFrom(e.target.value)}
+              className="h-12 rounded-xl bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/10 px-3 w-24 text-gray-900 dark:text-gray-100"
+            />
+            <input
+              type="number"
+              placeholder="Max"
+              value={ratingTo}
+              min="0"
+              max="10"
+              step="0.1"
+              onChange={(e) => setRatingTo(e.target.value)}
+              className="h-12 rounded-xl bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/10 px-3 w-24 text-gray-900 dark:text-gray-100"
+            />
+
+            {/* Sort */}
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="h-12 rounded-xl bg-gray-100/6 dark:bg-gray-800 border border-gray-200/5 dark:border-white/10 px-3 text-gray-900 dark:text-gray-100 appearance-none"
+            >
+              <option value="popularity">Popularity</option>
+              <option value="rating">Rating</option>
+              <option value="release_date">Release Date</option>
+            </select>
+
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                className="h-12 px-5 rounded-xl bg-fuchsia-500 text-white dark:bg-fuchsia-400 dark:text-black font-semibold shadow hover:bg-fuchsia-600 dark:hover:bg-fuchsia-300 transition"
+              >
+                Apply
+              </button>
               <button
                 type="button"
-                onClick={() => setInput("")}
-                className="absolute right-24 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-                aria-label="Clear search"
+                onClick={onReset}
+                className="h-12 px-5 rounded-xl bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200 font-semibold shadow hover:bg-gray-300 dark:hover:bg-gray-600 transition"
               >
-                <svg viewBox="0 0 24 24" className="h-5 w-5">
-                  <path
-                    fill="currentColor"
-                    d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z"
-                  />
-                </svg>
+                Reset
               </button>
-            )}
-            <button
-              type="submit"
-              className="absolute right-3 top-1/2 -translate-y-1/2 h-9 px-4 rounded-lg bg-gray-900 text-white dark:bg-white dark:text-black font-semibold"
-            >
-              Search
-            </button>
-          </form>
-
-          {/* Recent searches (chips) */}
-          {!query && history?.length > 0 && (
-            <div className="mt-4">
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Recent searches</p>
-              <div className="flex flex-wrap gap-2">
-                {history.map((h) => (
-                  <button
-                    key={h.id ?? h.query}
-                    onClick={() =>
-                      navigate(`/search?query=${encodeURIComponent(h.query)}`)
-                    }
-                    className="px-3 h-8 rounded-full bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/10 text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-200/10 dark:hover:bg-white/6 transition"
-                    title={`Search "${h.query}"`}
-                  >
-                    {h.query}
-                  </button>
-                ))}
-              </div>
             </div>
-          )}
+          </form>
         </div>
-      </header>
 
-      {/* Body */}
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        {/* Loading state */}
+        {/* Loading */}
         {loading && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
             {Array.from({ length: 10 }).map((_, i) => (
@@ -182,14 +280,13 @@ export default function Search() {
         )}
 
         {/* Results */}
-        {!loading && query && results.length > 0 && (
+        {!loading && results.length > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
             {results.map((film) => (
               <button
                 key={film.id}
                 onClick={() => navigate(`/movies/${film.id}`)}
                 className="group text-left rounded-xl border border-gray-200/5 dark:border-white/10 bg-gray-100/6 dark:bg-white/5 overflow-hidden hover:border-gray-300/10 dark:hover:border-white/20 hover:bg-gray-100/20 dark:hover:bg-white/6 transition focus:outline-none focus:ring-2 focus:ring-fuchsia-400/50"
-                aria-label={`Open details for ${film.title}`}
               >
                 <div className="relative">
                   <img
@@ -228,13 +325,12 @@ export default function Search() {
             </div>
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">No results found</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400 max-w-md mt-1">
-              Try different keywords or check the spelling. You can also tap a recent
-              search above to try again quickly.
+              Try different keywords or adjust filters. Tap a recent search above to try again quickly.
             </p>
           </div>
         )}
 
-        {/* When there is no query – just show history prompt */}
+        {/* No query & no history */}
         {!loading && !query && history.length === 0 && (
           <div className="text-center text-gray-600 dark:text-gray-400 py-20">
             Start by typing something in the search box above.
