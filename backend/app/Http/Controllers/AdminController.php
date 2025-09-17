@@ -59,4 +59,16 @@ class AdminController extends Controller
             'user' => $user,
         ]);
     }
+    // List all users for admin dashboard
+    public function listUsers(Request $request)
+    {
+        $users = \App\Models\User::select('id', 'name', 'username', 'email', 'role', 'is_banned')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'users' => $users
+        ]);
+    }
 }
