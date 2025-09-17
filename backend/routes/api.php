@@ -46,6 +46,9 @@ Route::get('/hello', fn() => response()->json(['message' => 'Hello from Laravel!
 Route::middleware(['auth:api', 'admin'])->group(function () {
     Route::post('/change-role', [AdminController::class, 'changeRole'])->name('admin.changeRole');
     Route::post('/ban-user', [AdminController::class, 'banUser'])->name('admin.banUser');
+
+    // List all users for admin dashboard
+    Route::get('/admin/users', [AdminController::class, 'listUsers'])->name('admin.users.list');
 });
 
 // Film routes

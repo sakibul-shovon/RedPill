@@ -2,11 +2,14 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { isLoggedIn, removeToken } from "../utils/auth";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 
 const Navbar = () => {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const logged = isLoggedIn();
+  const { user } = useContext(AuthContext) || {};
 
   const handleLogout = () => {
     removeToken();
@@ -28,6 +31,9 @@ const Navbar = () => {
           <>
             <Link to="/watchlist" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Watchlist</Link>
             <Link to="/profile" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition">Profile</Link>
+            {user && user.role === 1 && (
+              <Link to="/admin" className="text-yellow-400 hover:text-white px-3 py-1 rounded-md transition font-bold">Admin Dashboard</Link>
+            )}
           </>
         )}
 
