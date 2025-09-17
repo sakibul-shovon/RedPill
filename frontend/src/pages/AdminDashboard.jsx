@@ -68,9 +68,9 @@ const AdminDashboard = () => {
   <div className="min-h-screen w-full max-w-5xl mx-auto px-4 py-8 mt-24">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white tracking-tight mb-4">Admin Dashboard</h1>
-        <div className="flex flex-col md:flex-row md:items-center gap-3 mb-6">
+        <div className="flex flex-col md:flex-row gap-3 mb-6 w-full">
           <form
-            className="relative w-full md:w-80 flex"
+            className="relative flex-grow flex"
             onSubmit={e => { e.preventDefault(); }}
           >
             <span className="absolute left-3 top-2.5 text-gray-400 dark:text-gray-500">
@@ -94,7 +94,7 @@ const AdminDashboard = () => {
           <select
             value={statusFilter}
             onChange={e => { setStatusFilter(e.target.value); setPage(1); }}
-            className="ml-0 md:ml-4 px-3 py-2 rounded-lg border border-gray-700 bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400/40 shadow-sm transition w-full md:w-auto"
+            className="px-3 py-2 rounded-lg border border-gray-700 bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400/40 shadow-sm transition md:w-48"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
