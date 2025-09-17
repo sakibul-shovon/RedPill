@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Global body styles */
+body {
+  background-color: #181a20;
+}
+
 /* Hide scrollbar but keep scrolling functional */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
