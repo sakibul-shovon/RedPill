@@ -204,9 +204,144 @@ const AdminDashboard = () => {
       </div>
 
       {/* Banned users box removed as requested */}
+
+    {/* Admin Management Section */}
+    <AdminManagementSection />
+  </div>
+);
+}
+
+// AdminManagementSection: List admins, search users, promote to admin
+import { useCallback } from 'react';
+import { usersApi } from '../api/usersApi';
+
+function AdminManagementSection() {
+  const [admins, setAdmins] = useState([]);
+  const [search, setSearch] = useState('');
+  const [searchResult, setSearchResult] = useState(null);
+  const [searchError, setSearchError] = useState('');
+  const [promoteMsg, setPromoteMsg] = useState('');
+  const [loadingAdmins, setLoadingAdmins] = useState(true);
+  const [promoting, setPromoting] = useState(false);
+
+  // Fetch all admins
+  const fetchAdmins = useCallback(async () => {
+    setLoadingAdmins(true);
+    try {
+      const res = await api.get('/admin/users');
+      setAdmins(res.data.users.filter(u => u.role === 1));
+    } catch (err) {
+      setAdmins([]);
+    } finally {
+      setLoadingAdmins(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchAdmins();
+  }, [fetchAdmins]);
+
+  // Search user in the admin users list directly
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    setSearchError('');
+    setSearchResult(null);
+    setPromoteMsg('');
+    if (!search.trim()) return;
+    
+    try {
+      // Use the same admin API that's used to load the main users list
+      const res = await api.get('/admin/users');
+      const allUsers = res.data.users;
+      
+      // Find matching user with the entered search string (case insensitive)
+      const searchTerm = search.trim().toLowerCase();
+      const matchedUser = allUsers.find(u => 
+        (u.name && u.name.toLowerCase().includes(searchTerm)) || 
+        (u.username && u.username.toLowerCase().includes(searchTerm))
+      );
+      
+      if (!matchedUser) {
+        setSearchError('User not found');
+      } else if (matchedUser.role === 1) {
+        setSearchError('User is already an admin');
+      } else {
+        setSearchResult(matchedUser);
+      }
+    } catch (err) {
+      console.error(err);
+      setSearchError('Search failed');
+    }
+  };
+
+  // Promote user to admin
+  const handlePromote = async (userId) => {
+    setPromoting(true);
+    setPromoteMsg('');
+    try {
+      await api.post('/change-role', { user_id: userId, role: 1 });
+      setPromoteMsg('User promoted to admin!');
+      setSearchResult(null);
+      fetchAdmins();
+    } catch (err) {
+      setPromoteMsg('Failed to promote user');
+    } finally {
+      setPromoting(false);
+    }
+  };
+
+  return (
+    <div className="mt-12 p-6 bg-gray-100 dark:bg-gray-800 rounded-lg shadow-xl">
+      <h2 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">Admin Management</h2>
+      <div className="mb-6">
+        <h3 className="text-lg font-semibold mb-2 text-gray-800 dark:text-gray-200">Current Admins:</h3>
+        {loadingAdmins ? (
+          <div className="text-gray-500 dark:text-gray-400">Loading admins...</div>
+        ) : (
+          <ul className="list-disc pl-6">
+            {admins.map(admin => (
+              <li key={admin.id} className="mb-1 text-gray-700 dark:text-gray-300">
+                {admin.name} <span className="text-xs text-gray-500 dark:text-gray-400">(@{admin.username})</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2 mb-4">
+        <input
+          type="text"
+          placeholder="Search user by username or email"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="px-4 py-2 rounded-lg border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white flex-1"
+        />
+        <button
+          type="submit"
+          className="px-4 py-2 rounded-lg bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-semibold"
+        >
+          Search
+        </button>
+      </form>
+      {searchError && <div className="text-red-500 mb-2">{searchError}</div>}
+      {searchResult && (
+        <div className="mb-2 p-4 bg-gray-200 dark:bg-gray-700 rounded-lg flex flex-col sm:flex-row items-center justify-between">
+          <div>
+            <span className="font-semibold text-gray-800 dark:text-white">{searchResult.name}</span> 
+            <span className="text-xs text-gray-600 dark:text-gray-300 ml-1">(@{searchResult.username})</span> 
+            <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">{searchResult.email}</span>
+          </div>
+          <button
+            className="mt-2 sm:mt-0 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+            onClick={() => handlePromote(searchResult.id)}
+            disabled={promoting}
+          >
+            {promoting ? 'Promoting...' : 'Make Admin'}
+          </button>
+        </div>
+      )}
+      {promoteMsg && <div className="text-green-600 dark:text-green-400 font-semibold mt-2">{promoteMsg}</div>}
     </div>
   );
-};
+}
 
-// The wrapper component is not needed anymore as we've set the background color globally
 export default AdminDashboard;
