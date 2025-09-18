@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\ForumPost;
+use App\Models\ForumLike;
+
+class ForumPostController extends Controller
+{
+    public function index()
+    {
+        $posts = ForumPost::with(['user', 'comments', 'likes'])->latest()->get();
+        return response()->json($posts);
+    }
+
+    public function show(ForumPost $post)
+    {
+        $post->load(['user', 'comments.user', 'comments.likes', 'likes']);
+        return response()->json($post);
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+        ]);
+
+        $post = ForumPost::create([
+            'user_id' => $request->user()->id,
+            'title' => $request->title,
+            'content' => $request->content,
+        ]);
+
+        return response()->json($post, 201);
+    }
+
+    public function update(Request $request, ForumPost $post)
+    {
+        if ($post->user_id !== $request->user()->id) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+        ]);
+        $post->update($request->only(['title', 'content']));
+        return response()->json($post);
+    }
+
+    public function destroy(Request $request, ForumPost $post)
+    {
+        if ($post->user_id !== $request->user()->id) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+        $post->delete();
+        return response()->json(['message' => 'Post deleted']);
+    }
+
+
+    public function like(Request $request, ForumPost $post)
+    {
+        $like = ForumLike::firstOrCreate([
+            'forum_post_id' => $post->id,
+            'user_id' => $request->user()->id
+        ]);
+
+        return response()->json($like);
+    }
+
+    public function unlike(Request $request, ForumPost $post)
+    {
+        ForumLike::where('forum_post_id', $post->id)
+            ->where('user_id', $request->user()->id)
+            ->delete();
+
+        return response()->json(['message' => 'Unliked']);
+    }
+}
