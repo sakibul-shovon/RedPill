@@ -41,15 +41,15 @@ export default function UserProfile() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-900 flex justify-center items-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-red-600"></div>
+            <div className="min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200 flex justify-center items-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-yellow-400 dark:border-yellow-400"></div>
             </div>
         );
     }
 
     if (error) {
         return (
-            <div className="min-h-screen bg-gray-900 flex justify-center items-center">
+            <div className="min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200 flex justify-center items-center">
                 <div className="text-red-500 text-xl">{error}</div>
             </div>
         );
@@ -57,26 +57,26 @@ export default function UserProfile() {
 
     if (!profile) {
         return (
-            <div className="min-h-screen bg-gray-900 flex justify-center items-center">
-                <div className="text-white text-xl">No profile data available</div>
+            <div className="min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200 flex justify-center items-center">
+                <div className="text-gray-900 dark:text-gray-200 text-xl">No profile data available</div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-white dark:bg-gray-900 pt-20 px-4 sm:px-6 lg:px-8 text-gray-900 dark:text-gray-100">
+    <div className="min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200 pt-20 px-2 xs:px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto">
                 {/* Profile Header */}
-                <div className="bg-gray-100 dark:bg-gray-800 rounded-lg shadow-xl p-6 mb-6">
+                <div className="bg-gray-100/60 dark:bg-white/5 border border-gray-200/10 dark:border-white/10 rounded-2xl shadow-xl p-4 xs:p-6 mb-6 transition-colors duration-300">
                     <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
-                        <div className="w-32 h-32 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
-                            <FaUserCircle className="w-24 h-24 text-gray-400" />
+                        <div className="w-24 h-24 xs:w-32 xs:h-32 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                            <FaUserCircle className="w-16 h-16 xs:w-24 xs:h-24 text-gray-400" />
                         </div>
                         <div className="flex-1 text-center md:text-left">
-                            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{profile.name}</h1>
-                            <p className="text-red-500 text-lg mb-1">@{profile.username}</p>
-                            <p className="text-gray-600 dark:text-gray-400">{profile.email}</p>
-                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                            <h1 className="text-2xl xs:text-3xl font-bold text-gray-900 dark:text-white mb-2">{profile.name}</h1>
+                            <p className="text-red-500 text-base xs:text-lg mb-1">@{profile.username}</p>
+                            <p className="text-gray-600 dark:text-gray-400 text-sm xs:text-base">{profile.email}</p>
+                            <p className="text-xs xs:text-sm text-gray-500 dark:text-gray-400 mt-2">
                                 Member since {new Date(profile.created_at).toLocaleDateString()}
                             </p>
                         </div>
@@ -84,7 +84,7 @@ export default function UserProfile() {
                 </div>
 
                 {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <StatCard
                         icon={<FaFilm className="w-6 h-6" />}
                         title="Films Watched"
@@ -108,7 +108,7 @@ export default function UserProfile() {
                 </div>
 
                 {/* Watchlist Section */}
-                <div className="bg-gray-100 dark:bg-gray-800 rounded-lg shadow-xl p-6 mb-6">
+                <div className="bg-gray-100/60 dark:bg-white/5 border border-gray-200/10 dark:border-white/10 rounded-2xl shadow-xl p-4 xs:p-6 mb-6 transition-colors duration-300">
                     <div className="flex items-center mb-4">
                         <FaBookmark className="text-red-500 w-6 h-6 mr-2" />
                         <h2 className="text-xl font-semibold text-gray-900 dark:text-white">My Watchlist</h2>
@@ -135,7 +135,7 @@ export default function UserProfile() {
                 </div>
 
                 {/* Role Badge */}
-                <div className="bg-gray-100 dark:bg-gray-800 rounded-lg shadow-xl p-6">
+                <div className="bg-gray-100/60 dark:bg-white/5 border border-gray-200/10 dark:border-white/10 rounded-2xl shadow-xl p-4 xs:p-6 transition-colors duration-300">
                     <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Account Status</h2>
                     <div className="flex items-center space-x-4">
                         <span className={`px-4 py-2 rounded-full text-sm font-semibold

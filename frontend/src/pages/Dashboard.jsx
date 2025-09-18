@@ -155,9 +155,9 @@ export default function Dashboard() {
   const progress = Math.min(100, Math.round((WEEKLY_GOAL.watchedThisWeek / WEEKLY_GOAL.weeklyTarget) * 100));
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200">
+  <div className="min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200 px-2 xs:px-4">
       {/* Hero */}
-      <section className="relative w-full h-[420px] md:h-[460px] overflow-hidden">
+  <section className="relative w-full h-[320px] xs:h-[380px] sm:h-[420px] md:h-[460px] overflow-hidden">
         <img
           src={backdrop(hero)}
           alt={hero.title}
@@ -167,7 +167,7 @@ export default function Dashboard() {
         <div className="absolute inset-0 bg-gradient-to-b from-white/5 dark:from-black/20 via-black/50 to-black/80" />
 
         <motion.div
-          className="relative z-10 max-w-7xl mx-auto px-6 h-full flex items-center"
+          className="relative z-10 max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 h-full flex flex-col justify-center"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
@@ -177,7 +177,7 @@ export default function Dashboard() {
               Featured This Week
             </span>
 
-            <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+            <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
               {hero.title}
             </h1>
 
@@ -207,7 +207,7 @@ export default function Dashboard() {
       </section>
 
       {/* Body */}
-      <div className="max-w-7xl mx-auto px-6 pt-6 pb-16">
+  <div className="max-w-7xl mx-auto px-2 xs:px-4 sm:px-6 pt-6 pb-16">
         {/* Search bar */}
         <div className="mb-6">
           <form
