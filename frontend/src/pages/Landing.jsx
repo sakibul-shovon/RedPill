@@ -201,31 +201,31 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200">
       {/* HERO */}
-      <section className="relative w-full h-[460px] md:h-[520px] overflow-hidden">
+      <section className="relative w-full h-[380px] xs:h-[420px] sm:h-[460px] md:h-[520px] overflow-hidden">
         <img src={featured.backdrop} alt={featured.title} className="absolute inset-0 w-full h-full object-cover" style={{ filter: "brightness(0.6)" }} />
         <div className="absolute inset-0 bg-gradient-to-b from-white/0 dark:from-black/10 via-black/50 to-black/80" />
 
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="relative z-10 w-full max-w-7xl mx-auto px-6 h-full flex items-center">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="relative z-10 w-full max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 h-full flex flex-col justify-center">
           <div className="max-w-2xl">
-            <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-white bg-black/40 border border-white/20 px-2 py-1 rounded mb-2">
+            <span className="inline-block text-[10px] xs:text-xs font-semibold uppercase tracking-wider text-white bg-black/40 border border-white/20 px-2 py-1 rounded mb-2">
               Featured This Week
             </span>
 
-            <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight">{featured.title}</h1>
+            <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">{featured.title}</h1>
 
-            <p className="text-white/80 mt-2">{featured.year} {featured.genres?.length ? <>• {featured.genres.join(", ")}</> : null}</p>
+            <p className="text-white/80 mt-2 text-xs xs:text-sm sm:text-base">{featured.year} {featured.genres?.length ? <> {featured.genres.join(", ")}</> : null}</p>
 
-            <p className="text-white/80 mt-3 leading-relaxed line-clamp-4">{featured.overview}</p>
+            <p className="text-white/80 mt-3 leading-relaxed line-clamp-4 text-sm xs:text-base">{featured.overview}</p>
 
             <div className="mt-5 flex flex-wrap gap-3 items-center">
-              <Link to={`/movies/${featured.id}`} className="px-5 py-2 rounded-md bg-yellow-400 text-black font-semibold shadow hover:bg-yellow-300">View Details</Link>
-              <Link to="/discover" className="px-4 py-2 rounded-md bg-white/10 border border-gray-200 dark:border-white/20 text-white dark:text-white hover:bg-white/15">Discover More</Link>
+              <Link to={`/movies/${featured.id}`} className="px-4 xs:px-5 py-2 rounded-md bg-yellow-400 text-black font-semibold shadow hover:bg-yellow-300 text-sm xs:text-base">View Details</Link>
+              <Link to="/discover" className="px-3 xs:px-4 py-2 rounded-md bg-white/10 border border-gray-200 dark:border-white/20 text-white dark:text-white hover:bg-white/15 text-sm xs:text-base">Discover More</Link>
             </div>
           </div>
         </motion.div>
 
         {/* Search dock */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-full max-w-2xl px-6 z-20">
+        <div className="absolute bottom-3 xs:bottom-6 left-1/2 -translate-x-1/2 w-full max-w-2xl px-2 xs:px-4 sm:px-6 z-20">
           <div className="flex items-center bg-white/70 dark:bg-black/70 backdrop-blur border border-gray-200 dark:border-white/15 rounded-lg overflow-hidden shadow-lg">
             <input
               type="text"
@@ -241,7 +241,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-6 pt-8 pb-16">
+      <div className="max-w-7xl mx-auto px-2 xs:px-4 sm:px-6 pt-8 pb-16">
         {isLoggedIn() && recommended.length > 0 && (
           <RowCarousel
             title="Recommended for you"

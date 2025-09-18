@@ -96,7 +96,7 @@ export default function Register() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white text-gray-900 dark:bg-black dark:text-gray-100">
+  <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white text-gray-900 dark:bg-black dark:text-gray-100 px-2 xs:px-4">
       {/* Animated background blobs (theme aware) */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-red-500/30 dark:bg-red-700/30 blur-3xl animate-float-slow" />
@@ -111,14 +111,14 @@ export default function Register() {
         transition={{ duration: 0.5, ease: "easeOut" }}
         className="w-full max-w-md"
       >
-        <div className="relative rounded-2xl border border-gray-200/8 dark:border-white/10 bg-gray-50/60 dark:bg-black/60 backdrop-blur-xl shadow-2xl p-8">
+        <div className="relative rounded-2xl border border-gray-200/8 dark:border-white/10 bg-gray-50/60 dark:bg-black/60 backdrop-blur-xl shadow-2xl p-4 xs:p-6 sm:p-8">
           {/* Branding */}
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mb-8 text-center">
             <div className="mx-auto mb-3 h-12 w-12 grid place-items-center rounded-xl bg-transparent shadow-lg">
               <img src="/logo.png" alt="Logo" className="h-12 w-12 object-contain" />
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white">Create account</h1>
-            <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Join RedPill and start your movie journey.</p>
+            <h1 className="text-2xl xs:text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white">Create account</h1>
+            <p className="mt-1 text-xs xs:text-sm text-gray-600 dark:text-gray-300">Join RedPill and start your movie journey.</p>
           </motion.div>
 
           {/* Error banner */}
@@ -140,7 +140,7 @@ export default function Register() {
           </AnimatePresence>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4 xs:space-y-5">
             {/* Name */}
             <div className="space-y-1">
               <label htmlFor="name" className="block text-sm text-gray-700 dark:text-gray-300">Name</label>
@@ -152,7 +152,7 @@ export default function Register() {
                 onChange={onChange}
                 required
                 placeholder="Enter your full name"
-                className="w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-4 py-3 text-gray-900 dark:text-gray-100 outline-none focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40"
+                className="w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-3 xs:px-4 py-3 text-gray-900 dark:text-gray-100 outline-none focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40 text-sm xs:text-base"
                 autoComplete="name"
               />
             </div>
@@ -167,7 +167,7 @@ export default function Register() {
                 value={form.username}
                 onChange={onChange}
                 placeholder="Choose a username"
-                className="w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-4 py-3 text-gray-900 dark:text-gray-100 outline-none focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40"
+                className="w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-3 xs:px-4 py-3 text-gray-900 dark:text-gray-100 outline-none focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40 text-sm xs:text-base"
                 autoComplete="nickname"
               />
             </div>
@@ -183,7 +183,7 @@ export default function Register() {
                 onChange={onChange}
                 required
                 placeholder="you@example.com"
-                className="w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-4 py-3 text-gray-900 dark:text-gray-100 outline-none focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40"
+                className="w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-3 xs:px-4 py-3 text-gray-900 dark:text-gray-100 outline-none focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40 text-sm xs:text-base"
                 autoComplete="email"
               />
             </div>
@@ -200,7 +200,7 @@ export default function Register() {
                   onChange={onChange}
                   required
                   placeholder="Create a password"
-                  className="w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-4 py-3 pr-11 text-gray-900 dark:text-gray-100 outline-none focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40"
+                  className="w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-3 xs:px-4 py-3 pr-11 text-gray-900 dark:text-gray-100 outline-none focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40 text-sm xs:text-base"
                   autoComplete="new-password"
                 />
                 <button
@@ -250,7 +250,7 @@ export default function Register() {
                   onChange={onChange}
                   required
                   placeholder="Re-type your password"
-                  className="w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-4 py-3 pr-11 text-gray-900 dark:text-gray-100 outline-none focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40"
+                  className="w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-3 xs:px-4 py-3 pr-11 text-gray-900 dark:text-gray-100 outline-none focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40 text-sm xs:text-base"
                   autoComplete="new-password"
                 />
                 <button
@@ -307,7 +307,7 @@ export default function Register() {
             </motion.button>
 
             {/* Secondary action */}
-            <div className="text-sm text-center text-gray-600 dark:text-gray-300">
+            <div className="text-xs xs:text-sm text-center text-gray-600 dark:text-gray-300">
               Already have an account?{" "}
               <button type="button" onClick={() => navigate("/login")} className="text-red-600 dark:text-red-300 hover:underline">
                 Login
@@ -316,7 +316,7 @@ export default function Register() {
           </form>
         </div>
 
-        <p className="mt-6 text-center text-xs text-gray-500 dark:text-gray-400">By creating an account you agree to our Terms & Privacy Policy.</p>
+  <p className="mt-6 text-center text-xs text-gray-500 dark:text-gray-400 px-2">By creating an account you agree to our Terms & Privacy Policy.</p>
       </motion.div>
 
       {/* Local styles for background float animations */}

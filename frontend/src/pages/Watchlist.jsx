@@ -269,17 +269,17 @@ export default function Watchlist() {
 
   return (
     <div className="pt-20 min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200">
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="max-w-7xl mx-auto px-2 xs:px-4 sm:px-6 py-10">
         {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-10 w-10 grid place-items-center rounded-xl bg-gray-100/10 dark:bg-white/5 border border-gray-200/5 dark:border-white/15">
-            <svg viewBox="0 0 24 24" className="h-6 w-6 text-gray-900 dark:text-white/90" aria-hidden>
+        <div className="flex flex-col xs:flex-row xs:items-center gap-3 mb-6">
+          <div className="h-8 w-8 xs:h-10 xs:w-10 grid place-items-center rounded-xl bg-gray-100/10 dark:bg-white/5 border border-gray-200/5 dark:border-white/15">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 xs:h-6 xs:w-6 text-gray-900 dark:text-white/90" aria-hidden>
               <path fill="currentColor" d="M4 6h16v12H4zm2 2v8h12V8z" />
             </svg>
           </div>
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Your Watchlist</h1>
-            <p className="text-gray-400">Save titles to watch later and track your progress.</p>
+            <h1 className="text-2xl xs:text-3xl font-extrabold tracking-tight">Your Watchlist</h1>
+            <p className="text-gray-400 text-xs xs:text-base">Save titles to watch later and track your progress.</p>
           </div>
         </div>
 
