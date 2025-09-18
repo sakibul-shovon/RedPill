@@ -2,7 +2,6 @@ import React from "react";
 import { AuthProvider } from "./context/AuthContext";
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import { isLoggedIn } from "./utils/auth";
 import Chatbot from "./components/Chatbot";
 
 // Pages
@@ -19,7 +18,12 @@ import Watchlist from "./pages/Watchlist.jsx";
 import UserProfile from "./pages/UserProfile";
 import Friends from "./pages/Friends";
 
-// Placeholder pages for missing routes
+// Forum pages
+import ForumFeed from "./pages/ForumFeed";
+import ForumPostDetail from "./pages/ForumPostDetail.jsx";
+import ForumPostCreateEdit from "./pages/ForumPostCreateEdit";
+
+// Placeholder pages
 function Placeholder({ title }) {
   return <div style={{ padding: 40, textAlign: 'center', color: '#888' }}><h1>{title} (Coming Soon)</h1></div>;
 }
@@ -34,86 +38,44 @@ export default function App() {
       <Router>
         <NavbarVisibility />
         <Routes>
-        <Route
-          path="/"
-          element={<Landing />}
-        />
-        <Route
-          path="/register"
-          element={
-            <PublicRoute>
-              <Register />
-            </PublicRoute>
-          }
-        />
-        <Route
-          path="/login"
-          element={
-            <PublicRoute>
-              <Login />
-            </PublicRoute>
-          }
-        />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute>
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
-  <Route path="/movies/:id" element={<MovieDetails />} />
-  <Route path="/search" element={<Search />} />
-  <Route path="/reviews/:id" element={<ReviewDetails />} />
-  <Route path="/watchlist" element={<Watchlist />} />
-  <Route path="/ai" element={<AIRecommendations />} />
-  {/* Placeholder routes for missing pages */}
-  <Route path="/about" element={<Placeholder title="About" />} />
-  <Route path="/contact" element={<Placeholder title="Contact" />} />
-  <Route path="/terms" element={<Placeholder title="Terms & Conditions" />} />
-  <Route path="/privacy" element={<Placeholder title="Privacy Policy" />} />
-  <Route path="/discover" element={<Placeholder title="Discover" />} />
-  <Route path="/trending" element={<Placeholder title="Trending" />} />
-  <Route path="/top-rated" element={<Placeholder title="Top Rated" />} />
-  <Route path="/recommendations" element={<Placeholder title="Recommendations" />} />
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <UserProfile />
-            </ProtectedRoute>
-          }
-        />
+          <Route path="/" element={<Landing />} />
+          <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+          <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/movies/:id" element={<MovieDetails />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/reviews/:id" element={<ReviewDetails />} />
+          <Route path="/watchlist" element={<Watchlist />} />
+          <Route path="/ai" element={<AIRecommendations />} />
+          <Route path="/about" element={<Placeholder title="About" />} />
+          <Route path="/contact" element={<Placeholder title="Contact" />} />
+          <Route path="/terms" element={<Placeholder title="Terms & Conditions" />} />
+          <Route path="/privacy" element={<Placeholder title="Privacy Policy" />} />
+          <Route path="/discover" element={<Placeholder title="Discover" />} />
+          <Route path="/trending" element={<Placeholder title="Trending" />} />
+          <Route path="/top-rated" element={<Placeholder title="Top Rated" />} />
+          <Route path="/recommendations" element={<Placeholder title="Recommendations" />} />
+          <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+          <Route path="/friends" element={<ProtectedRoute><Friends /></ProtectedRoute>} />
 
-        {/* ✅ New Friends Page */}
-        <Route
-          path="/friends"
-          element={
-            <ProtectedRoute>
-              <Friends />
-            </ProtectedRoute>
-          }
-        />
+          {/* ✅ Forum routes */}
+          <Route path="/forum" element={<ProtectedRoute><ForumFeed /></ProtectedRoute>} />
+          <Route path="/forum/create" element={<ProtectedRoute><ForumPostCreateEdit /></ProtectedRoute>} />
+          <Route path="/forum/edit/:postId" element={<ProtectedRoute><ForumPostCreateEdit /></ProtectedRoute>} />
+          <Route path="/forum/:postId" element={<ProtectedRoute><ForumPostDetail /></ProtectedRoute>} />
 
-        {/* handle occasional bad links */}
-        <Route path="/AI Recommendation" element={<Navigate to="/ai" replace />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <GlobalChatbotVisibility />
-    </Router>
+          {/* Redirects */}
+          <Route path="/AI Recommendation" element={<Navigate to="/ai" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <GlobalChatbotVisibility />
+      </Router>
     </AuthProvider>
   );
 }
 
-// Always show Navbar on all pages
+// Always show Navbar
 function NavbarVisibility() {
   return <Navbar />;
 }

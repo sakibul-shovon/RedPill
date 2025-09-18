@@ -14,6 +14,8 @@ use App\Http\Controllers\ReviewLikeController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\FriendshipController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ForumCommentController;
+use App\Http\Controllers\ForumPostController;
 
 /*
 |--------------------------------------------------------------------------
@@ -99,6 +101,25 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/friends/{id}/decline', [FriendshipController::class, 'declineRequest']);
     Route::delete('/friends/{id}', [FriendshipController::class, 'remove']);
 });
+
+// Forum
+Route::middleware('auth:api')->group(function () {
+    Route::get('/forum/posts', [ForumPostController::class, 'index']);
+    Route::post('/forum/posts', [ForumPostController::class, 'store']);
+    Route::get('/forum/posts/{post}', [ForumPostController::class, 'show']);
+    Route::put('/forum/posts/{post}', [ForumPostController::class, 'update']);
+    Route::delete('/forum/posts/{post}', [ForumPostController::class, 'destroy']);
+    Route::post('/forum/posts/{post}/like', [ForumPostController::class, 'like']);
+    Route::delete('/forum/posts/{post}/like', [ForumPostController::class, 'unlike']);
+
+    Route::get('/forum/posts/{post}/comments', [ForumCommentController::class, 'index']);
+    Route::post('/forum/posts/{post}/comments', [ForumCommentController::class, 'store']);
+    Route::put('/forum/comments/{comment}', [ForumCommentController::class, 'update']);
+    Route::delete('/forum/comments/{comment}', [ForumCommentController::class, 'destroy']);
+    Route::post('/forum/comments/{comment}/like', [ForumCommentController::class, 'like']);
+    Route::delete('/forum/comments/{comment}/like', [ForumCommentController::class, 'unlike']);
+});
+
 
 
 // Publicly accessible reviews + comments
