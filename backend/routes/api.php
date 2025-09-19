@@ -1,8 +1,5 @@
 <?php
 
-
-Route::middleware('auth:api')->get('/watched', [App\Http\Controllers\UserFilmController::class, 'getWatched']);
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
@@ -123,7 +120,7 @@ Route::middleware('auth:api')->group(function () {
     Route::delete('/forum/comments/{comment}/like', [ForumCommentController::class, 'unlike']);
 });
 
-
+Route::middleware('auth:api')->get('/watched', [App\Http\Controllers\UserFilmController::class, 'getWatched']);
 
 // Publicly accessible reviews + comments
 Route::get('/reviews/recent', [ReviewController::class, 'recent'])->name('reviews.recent'); // Specific first
