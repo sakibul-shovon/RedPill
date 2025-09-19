@@ -8,7 +8,6 @@ use App\Models\Friendship;
 use App\Models\Review;
 use App\Models\ForumPost;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 
 class FriendActivityController extends Controller
 {
@@ -25,9 +24,7 @@ class FriendActivityController extends Controller
                     ->orWhere('receiver_id', $userId);
             })
             ->get()
-            ->map(function ($f) use ($userId) {
-                return $f->requester_id === $userId ? $f->receiver_id : $f->requester_id;
-            })
+            ->map(fn($f) => $f->requester_id === $userId ? $f->receiver_id : $f->requester_id)
             ->toArray();
 
         if (empty($friendIds)) {
@@ -40,66 +37,70 @@ class FriendActivityController extends Controller
             ]);
         }
 
-        // Fetch friends' reviews safely
+        // Fetch friends' reviews
         $reviews = Review::with(['user', 'film'])
             ->whereIn('user_id', $friendIds)
             ->get()
             ->filter(fn($r) => $r->user && $r->film)
-            ->map(function ($r) {
-                return [
-                    'type' => 'review',
-                    'id' => $r->id,
-                    'user' => [
-                        'id' => $r->user->id,
-                        'name' => $r->user->name,
-                        'username' => $r->user->username,
-                    ],
-                    'film' => [
-                        'id' => $r->film->id,
-                        'title' => $r->film->title,
-                        'tmdb_id' => $r->film->tmdb_id,
-                        'imdb_id' => $r->film->imdb_id,
-                        'poster_path' => $r->film->poster_path,
-                        'release_date' => $r->film->release_date,
-                    ],
-                    'content' => $r->content,
-                    'rating' => $r->rating,
-                    'created_at' => $r->created_at->toDateTimeString(),
-                ];
-            });
+            ->map(fn($r) => [
+                'type' => 'review',
+                'id' => $r->id,
+                'user' => [
+                    'id' => $r->user->id,
+                    'name' => $r->user->name,
+                    'username' => $r->user->username,
+                ],
+                'film' => [
+                    'id' => $r->film->id,
+                    'title' => $r->film->title,
+                    'tmdb_id' => $r->film->tmdb_id,
+                    'imdb_id' => $r->film->imdb_id,
+                    'poster_path' => $r->film->poster_path,
+                    'release_date' => $r->film->release_date,
+                ],
+                'content' => $r->content,
+                'rating' => $r->rating,
+                'created_at' => $r->created_at->toDateTimeString(),
+            ]);
 
-        // Fetch friends' forum posts safely
+        // Fetch friends' forum posts
         $posts = ForumPost::with('user')
             ->whereIn('user_id', $friendIds)
             ->get()
             ->filter(fn($p) => $p->user)
-            ->map(function ($p) {
-                return [
-                    'type' => 'forum_post',
-                    'id' => $p->id,
-                    'user' => [
-                        'id' => $p->user->id,
-                        'name' => $p->user->name,
-                        'username' => $p->user->username,
-                    ],
-                    'title' => $p->title,
-                    'content' => $p->content,
-                    'created_at' => $p->created_at->toDateTimeString(),
-                ];
-            });
+            ->map(fn($p) => [
+                'type' => 'forum_post',
+                'id' => $p->id,
+                'user' => [
+                    'id' => $p->user->id,
+                    'name' => $p->user->name,
+                    'username' => $p->user->username,
+                ],
+                'title' => $p->title,
+                'content' => $p->content,
+                'created_at' => $p->created_at->toDateTimeString(),
+            ]);
 
         // Merge and sort descending
         $activities = collect($reviews)->merge($posts)->sortByDesc('created_at')->values();
 
-        // Paginate manually
+        // Safe pagination
+        $paginatedItems = $activities->forPage($page, $perPage)->values();
+
         $paginated = new LengthAwarePaginator(
-            $activities->slice(($page - 1) * $perPage, $perPage), // use slice instead of forPage
+            $paginatedItems,
             $activities->count(),
             $perPage,
             $page,
             ['path' => $request->url(), 'query' => $request->query()]
         );
 
-        return response()->json($paginated);
+        return response()->json([
+            'data' => $paginated->items(),
+            'current_page' => $paginated->currentPage(),
+            'last_page' => $paginated->lastPage(),
+            'per_page' => $paginated->perPage(),
+            'total' => $paginated->total(),
+        ]);
     }
 }

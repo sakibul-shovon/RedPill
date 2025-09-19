@@ -10,7 +10,25 @@ class ForumPostController extends Controller
 {
     public function index()
     {
-        $posts = ForumPost::with(['user', 'comments', 'likes'])->latest()->get();
+        $userId = auth()->id();
+
+        $posts = ForumPost::with('user')
+            ->withCount(['likes', 'comments']) // adds likes_count and comments_count
+            ->latest()
+            ->get()
+            ->map(function ($post) use ($userId) {
+                return [
+                    'id' => $post->id,
+                    'title' => $post->title,
+                    'content' => $post->content,
+                    'created_at' => $post->created_at,
+                    'user' => $post->user,
+                    'likes_count' => $post->likes_count,
+                    'comments_count' => $post->comments_count,
+                    'user_has_liked' => $userId ? $post->likes()->where('user_id', $userId)->exists() : false,
+                ];
+            });
+
         return response()->json($posts);
     }
 
