@@ -4,6 +4,7 @@ import { isLoggedIn } from "../utils/auth";
 import { getTrendingFilms, getTopRatedFilms, getGenres } from "../api/films";
 import api from "../api/api";
 import { motion } from "framer-motion";
+import { getRecentReviews } from '../api/reviews';
 
 const img = {
   poster: (path) =>
@@ -126,8 +127,10 @@ export default function Landing() {
   const [trending, setTrending] = useState([]);
   const [topRated, setTopRated] = useState([]);
   const [genres, setGenres] = useState([]);
+  const [recentReviews, setRecentReviews] = useState([]);
 
   const [loading, setLoading] = useState({ trending: true, topRated: true, recommended: true, genres: true });
+  const [loadingReviews, setLoadingReviews] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [gotQuote, setGotQuote] = useState(null);
 
@@ -167,6 +170,17 @@ export default function Landing() {
         }
       })
       .catch(() => setGotQuote(null));
+  }, []);
+
+  useEffect(() => {
+    getRecentReviews()
+      .then(res => {
+        // If using axios, res.data; if using our wrapper, just res
+        const reviews = Array.isArray(res.data) ? res.data : res;
+        setRecentReviews(reviews.slice(0, 6));
+      })
+      .catch(() => setRecentReviews([]))
+      .finally(() => setLoadingReviews(false));
   }, []);
 
   const featured = useMemo(() => {
@@ -286,6 +300,33 @@ export default function Landing() {
           </section>
         )}
 
+        {/* Recent Reviews Section */}
+        <section className="mb-10">
+          <SectionHeader title="Recent Reviews" />
+          {loadingReviews ? (
+            <div className="text-center py-6 text-gray-400">Loading reviews...</div>
+          ) : recentReviews.length === 0 ? (
+            <div className="text-center py-6 text-gray-400">No recent reviews found.</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {recentReviews.map((review) => (
+                <div key={review.id}>
+                  <button
+                    onClick={() => navigate(`/reviews/${review.id}`)}
+                    className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white/60 dark:bg-gray-800/40 hover:bg-white/80 dark:hover:bg-gray-800/60 hover:border-gray-300 dark:hover:border-white/20 p-4 text-left transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-yellow-400/70"
+                  >
+                    <div className="flex items-center gap-3 mb-1">
+                      <span className="font-semibold text-gray-900 dark:text-white">{review.user?.username || 'User'}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{new Date(review.created_at).toLocaleDateString()}</span>
+                      <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">{review.film?.title && `on ${review.film.title}`}</span>
+                    </div>
+                    <div className="text-gray-600 dark:text-gray-400 text-sm line-clamp-2">{review.content || <i>No content</i>}</div>
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
         <footer className="mt-14 border-t border-gray-200/20 dark:border-white/10 pt-6 text-center text-gray-600 dark:text-gray-400 text-sm">
           <div className="flex flex-wrap items-center justify-center gap-4">
