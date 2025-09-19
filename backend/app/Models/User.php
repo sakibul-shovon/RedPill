@@ -13,7 +13,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name',
-        'username',   // added
+        'username',
         'email',
         'password',
         'role',
@@ -31,45 +31,55 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    // 🔹 Relationship: user ↔ films
+    // 🔹 All films (pivot includes watched & watchlist)
     public function films()
     {
         return $this->belongsToMany(Film::class, 'film_user')
-            ->withPivot('watched', 'watchlist') // removed 'rating'
+            ->withPivot('watched', 'watchlist')
             ->withTimestamps();
     }
 
+    // 🔹 Watchlist only
+    public function watchlist()
+    {
+        return $this->films()->wherePivot('watchlist', true);
+    }
 
-    // 🔹 Relationship: user ↔ reviews
+    // 🔹 Watched only
+    public function watched()
+    {
+        return $this->films()->wherePivot('watched', true);
+    }
+
+    // 🔹 Reviews
     public function reviews()
     {
         return $this->hasMany(Review::class);
     }
 
-    // 🔹 Relationship: user ↔ comments
-    public function comments()
+    // 🔹 Forum posts
+    public function forumPosts()
     {
-        return $this->hasMany(Comment::class);
+        return $this->hasMany(ForumPost::class);
     }
 
-    // 🔹 Relationship: user ↔ liked reviews
+    // 🔹 Liked reviews
     public function likedReviews()
     {
         return $this->belongsToMany(Review::class, 'review_likes')->withTimestamps();
     }
 
+    // 🔹 Friendships
     public function sentRequests()
     {
         return $this->hasMany(Friendship::class, 'requester_id');
     }
 
-    // Friend requests received by this user
     public function receivedRequests()
     {
         return $this->hasMany(Friendship::class, 'receiver_id');
     }
 
-    // Get accepted friends
     public function friends()
     {
         return $this->belongsToMany(User::class, 'friendships', 'requester_id', 'receiver_id')

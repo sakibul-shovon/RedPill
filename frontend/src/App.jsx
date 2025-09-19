@@ -57,6 +57,10 @@ export default function App() {
           <Route path="/top-rated" element={<Placeholder title="Top Rated" />} />
           <Route path="/recommendations" element={<Placeholder title="Recommendations" />} />
           <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+
+
+          <Route path="/profile/:id" element={<ProtectedRoute><UserProfile /></ProtectedRoute>}/>
+
           <Route path="/friends" element={<ProtectedRoute><Friends /></ProtectedRoute>} />
 
           {/* ✅ Forum routes */}

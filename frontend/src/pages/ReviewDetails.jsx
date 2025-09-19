@@ -107,19 +107,15 @@ const ReviewDetails = () => {
 
     const fetchReview = async () => {
       try {
-        console.log('Fetching review ID:', id);
         const response = await fetch(`http://localhost:8000/api/reviews/${id}`, {
           method: 'GET',
           headers: {
             'Accept': 'application/json',
           },
         });
-
-        console.log('Response status:', response.status);
         
         if (response.ok) {
           const data = await response.json();
-          console.log('Review data received:', data);
           setReview(data);
           setError(null);
           
@@ -127,7 +123,6 @@ const ReviewDetails = () => {
           setIsLiked(data.is_liked || false);
           setLikesCount(data.likes_count || 0);
         } else {
-          console.log('Response not ok:', response.status);
           setError(`Review not found (${response.status})`);
         }
       } catch (err) {

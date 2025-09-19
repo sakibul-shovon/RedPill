@@ -77,9 +77,7 @@ export default function ReviewComments({ reviewId, comments = [], onUpdate, isAu
 
   // Check if current user is the comment author
   const isCommentAuthor = (comment) => {
-    console.log('Current user:', currentUser);
-    console.log('Comment user:', comment.user);
-    console.log('Is same user?', currentUser?.id === comment.user?.id);
+
     return currentUser && comment.user?.id === currentUser.id;
   };
 

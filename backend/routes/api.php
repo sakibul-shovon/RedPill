@@ -1,8 +1,5 @@
 <?php
 
-
-Route::middleware('auth:api')->get('/watched', [App\Http\Controllers\UserFilmController::class, 'getWatched']);
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
@@ -42,6 +39,15 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 Route::middleware('auth:api')->prefix('users')->group(function () {
     Route::get('/search', [UserController::class, 'search'])->name('users.search');
     Route::get('/profile', [UserController::class, 'profile'])->name('user.profile');
+});
+
+Route::middleware('auth:api')->get('/users/{id}/profile', [UserController::class, 'visitProfile']);
+
+Route::middleware('auth:api')->group(function () {
+    Route::get('/users/{id}/forum-posts', [UserController::class, 'profileForumPosts']);
+    Route::get('/users/{id}/reviews', [UserController::class, 'profileReviews']);
+    Route::get('/users/{id}/watchlist', [UserController::class, 'profileWatchlist']);
+    Route::get('/users/{id}/watched', [UserController::class, 'profileWatched']);
 });
 
 // Test route
@@ -131,11 +137,13 @@ Route::get('/reviews/{review}/comments', [CommentController::class, 'index'])->n
 Route::get('/reviews/{review}', [ReviewController::class, 'show'])->name('reviews.show'); // Generic after
 
 Route::get('/films/{film}/reviews', [ReviewController::class, 'index'])->name('reviews.index');
-Route::get('/users/{user}/reviews', [ReviewController::class, 'userReviews'])->name('reviews.user');
+Route::get('/users/{id}/reviews', [ReviewController::class, 'userReviews'])->name('reviews.user');
 
 Route::get('/genres', [GenreController::class, 'index']);
 
 // Search routes
 Route::get('/search', [\App\Http\Controllers\SearchController::class, 'search'])->name('search');
 Route::get('/search/history', [\App\Http\Controllers\SearchController::class, 'history'])->name('search.history');
+
+Route::middleware('auth:api')->get('/watched', [App\Http\Controllers\UserFilmController::class, 'getWatched']);
 

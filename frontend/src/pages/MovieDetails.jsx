@@ -338,7 +338,6 @@ export default function MovieDetail() {
       const checkMovieStatus = async () => {
         try {
           const response = await getWatchlist();
-          console.log("Watchlist data for MovieDetails:", response.data);
           
           // Process the data to get the correct structure
           let processedData = [];
@@ -350,11 +349,8 @@ export default function MovieDetail() {
             processedData = response.data.watchlist;
           }
           
-          console.log("Processed watchlist data:", processedData);
-          
           // Check if this movie is in the watchlist or watched
           const movieData = processedData.find(item => item.id.toString() === id.toString());
-          console.log("Movie data found:", movieData);
           
           if (movieData) {
             // Check for pivot data structure
@@ -369,8 +365,7 @@ export default function MovieDetail() {
             setIsInWatchlist(false);
             setIsWatched(false);
           }
-          
-          console.log("Watchlist status:", { isInWatchlist: movieData?.pivot?.watchlist, isWatched: movieData?.pivot?.watched });
+
         } catch (err) {
           console.error("Error checking watchlist status:", err);
         }
@@ -421,11 +416,9 @@ export default function MovieDetail() {
     }
 
     setWatchlistError(null);
-    console.log("handleWatched called, current status:", { isWatched, isInWatchlist, id });
 
     try {
       if (isWatched) {
-        console.log("Marking as unwatched with ID:", id, typeof id);
         // Check if id is valid
         if (!id) {
           console.error("Invalid movie ID for markAsUnwatched:", id);
@@ -433,10 +426,8 @@ export default function MovieDetail() {
           return;
         }
         const response = await markAsUnwatched(id);
-        console.log("Unwatched response:", response);
         setIsWatched(false);
       } else {
-        console.log("Marking as watched with ID:", id, typeof id);
         // Check if id is valid
         if (!id) {
           console.error("Invalid movie ID for markAsWatched:", id);
@@ -444,12 +435,10 @@ export default function MovieDetail() {
           return;
         }
         const response = await markAsWatched(id);
-        console.log("Watched response:", response);
         setIsWatched(true);
         
         // If the movie is in watchlist, remove it (based on your API logic)
         if (isInWatchlist) {
-          console.log("Movie is in watchlist, removing it");
           await removeFromWatchlist(id);
           setIsInWatchlist(false);
         }

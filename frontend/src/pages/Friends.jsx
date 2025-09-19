@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { friendsApi } from "../api/friendsApi";
 import { usersApi } from "../api/usersApi";
 import { FaUserFriends, FaUserPlus, FaTimes, FaSearch } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
 export default function Friends() {
   const [friends, setFriends] = useState([]);
@@ -109,7 +110,9 @@ export default function Friends() {
 
           {results.length > 0 && results.map(u => (
             <div key={u.id} className="flex justify-between items-center mb-2 p-3 bg-gray-700 rounded-lg">
-              <span className="text-white">{u.name} (@{u.username})</span>
+              <Link to={`/profile/${u.id}`} className="text-white hover:underline">
+                {u.name} (@{u.username})
+              </Link>
               <button
                 onClick={() => handleAddFriend(u.id)}
                 className={`px-3 py-1 rounded text-white ${u.disabled ? "bg-gray-400 cursor-not-allowed" : "bg-green-500 hover:bg-green-400 transition"}`}
@@ -120,6 +123,7 @@ export default function Friends() {
             </div>
           ))}
 
+
           {results.length === 0 && !searching && <p className="text-gray-400">No users found</p>}
         </div>
 
@@ -128,7 +132,9 @@ export default function Friends() {
           {pending.length === 0 ? <p className="text-gray-400">No pending requests</p> :
             pending.map(r => (
               <div key={r.id} className="flex justify-between items-center mb-2 p-3 bg-gray-800 rounded-lg">
-                <span className="text-white">{r.requester.name} (@{r.requester.username})</span>
+                <Link to={`/profile/${r.requester.id}`} className="text-white hover:underline">
+                  {r.requester.name} (@{r.requester.username})
+                </Link>
                 <div className="space-x-2">
                   <button onClick={() => handleAccept(r.id)} className="bg-green-600 px-3 py-1 rounded text-white hover:bg-green-500 transition">Accept</button>
                   <button onClick={() => handleDecline(r.id)} className="bg-red-600 px-3 py-1 rounded text-white hover:bg-red-500 transition">Decline</button>
@@ -143,7 +149,9 @@ export default function Friends() {
           {outgoing.length === 0 ? <p className="text-gray-400">No outgoing requests</p> :
             outgoing.map(r => (
               <div key={r.id} className="flex justify-between items-center mb-2 p-3 bg-gray-800 rounded-lg">
-                <span className="text-white">{r.receiver.name} (@{r.receiver.username})</span>
+                <Link to={`/profile/${r.receiver.id}`} className="text-white hover:underline">
+                  {r.receiver.name} (@{r.receiver.username})
+                </Link>
                 <button onClick={() => handleCancel(r.id)} className="bg-gray-600 px-3 py-1 rounded text-white hover:bg-gray-500 transition flex items-center">
                   <FaTimes className="mr-1" /> Cancel
                 </button>
@@ -153,14 +161,27 @@ export default function Friends() {
         </CardSection>
 
         {/* Friends List */}
+        {/* Friends List */}
         <CardSection title="Friends List" icon={<FaUserFriends className="text-red-500 w-5 h-5 mr-2" />}>
           {friends.length === 0 ? <p className="text-gray-400">No friends yet</p> :
             friends.map(f => {
-              const userId = parseInt(localStorage.getItem("userId"));
-              const friendUser = f.requester.id === userId ? f.receiver : f.requester;
+              const userId = parseInt(localStorage.getItem("userId"), 10);
+
+              let friendUser;
+              if (f.requester.id === userId) {
+                friendUser = f.receiver;
+              } else if (f.receiver.id === userId) {
+                friendUser = f.requester;
+              } else {
+                // Fallback, should not happen
+                friendUser = f.receiver;
+              }
+
               return (
                 <div key={f.id} className="flex justify-between items-center mb-2 p-3 bg-gray-800 rounded-lg">
-                  <span className="text-white">{friendUser.name} (@{friendUser.username})</span>
+                  <Link to={`/profile/${friendUser.id}`} className="text-white hover:underline">
+                    {friendUser.name} (@{friendUser.username})
+                  </Link>
                   <button onClick={() => handleUnfriend(f.id)} className="bg-red-600 px-3 py-1 rounded text-white hover:bg-red-500 transition flex items-center">
                     <FaTimes className="mr-1" /> Unfriend
                   </button>
