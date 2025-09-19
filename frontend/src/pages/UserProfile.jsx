@@ -84,8 +84,12 @@ export default function UserProfile() {
                 {/* Profile Header */}
                 <div className="bg-gray-100/60 dark:bg-white/5 border border-gray-200/10 dark:border-white/10 rounded-2xl shadow-xl p-4 xs:p-6 mb-6 transition-colors duration-300">
                     <div className="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-6">
-                        <div className="w-24 h-24 xs:w-32 xs:h-32 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
-                            <FaUserCircle className="w-16 h-16 xs:w-24 xs:h-24 text-gray-400" />
+                        <div className="w-24 h-24 xs:w-32 xs:h-32 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center overflow-hidden">
+                            <img
+                                src={`https://api.dicebear.com/7.x/fun-emoji/svg?seed=${encodeURIComponent(profile.username)}`}
+                                alt={profile.username}
+                                className="w-full h-full object-cover"
+                            />
                         </div>
                         <div className="flex-1 text-center md:text-left">
                             <h1 className="text-2xl xs:text-3xl font-bold text-gray-900 dark:text-white mb-2">{profile.name}</h1>
