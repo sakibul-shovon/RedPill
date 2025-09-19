@@ -45,7 +45,42 @@ export const getSearchHistory = () => {
 // -----------------------------
 // User actions
 // -----------------------------
-export const markWatched = (filmId) => api.post(`/films/${filmId}/watched`);
-export const unmarkWatched = (filmId) => api.delete(`/films/${filmId}/watched`);
-export const addToWatchlist = (filmId) => api.post(`/films/${filmId}/watchlist`);
-export const removeFromWatchlist = (filmId) => api.delete(`/films/${filmId}/watchlist`);
+export const markAsWatched = (filmId) => {
+  console.log('films.js markAsWatched called with filmId:', filmId);
+  if (!filmId) {
+    console.error('films.js markAsWatched called with invalid filmId:', filmId);
+    throw new Error('Invalid film ID');
+  }
+  
+  return api.post(`/films/${filmId}/watched`);
+};
+
+export const markAsUnwatched = (filmId) => {
+  console.log('films.js markAsUnwatched called with filmId:', filmId);
+  if (!filmId) {
+    console.error('films.js markAsUnwatched called with invalid filmId:', filmId);
+    throw new Error('Invalid film ID');
+  }
+  
+  return api.delete(`/films/${filmId}/watched`);
+};
+
+export const addToWatchlist = (filmId) => {
+  console.log('films.js addToWatchlist called with filmId:', filmId);
+  if (!filmId) {
+    console.error('films.js addToWatchlist called with invalid filmId:', filmId);
+    throw new Error('Invalid film ID');
+  }
+  
+  return api.post(`/films/${filmId}/watchlist`);
+};
+
+export const removeFromWatchlist = (filmId) => {
+  console.log('films.js removeFromWatchlist called with filmId:', filmId);
+  if (!filmId) {
+    console.error('films.js removeFromWatchlist called with invalid filmId:', filmId);
+    throw new Error('Invalid film ID');
+  }
+  
+  return api.delete(`/films/${filmId}/watchlist`);
+};
