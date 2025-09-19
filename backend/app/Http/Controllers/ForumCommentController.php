@@ -25,14 +25,28 @@ class ForumCommentController extends Controller
     }
 
     public function index($postId)
-    {
-        $comments = ForumComment::where('forum_post_id', $postId)
-            ->with('user')
-            ->orderBy('created_at', 'desc')
-            ->get();
+{
+    $userId = auth()->id();
+    $comments = ForumComment::where('forum_post_id', $postId)
+        ->with('user')
+        ->withCount('likes') // eager load likes count
+        ->orderBy('created_at', 'desc')
+        ->get()
+        ->map(function ($comment) use ($userId) {
+            return [
+                'id' => $comment->id,
+                'content' => $comment->content,
+                'user' => $comment->user,
+                'likes_count' => $comment->likes_count, // use eager loaded count
+                'user_has_liked' => $userId ? $comment->likes()->where('user_id', $userId)->exists() : false,
+                'created_at' => $comment->created_at,
+            ];
+        });
 
-        return response()->json($comments);
-    }
+    return response()->json($comments);
+}
+
+
 
 
     public function update(Request $request, ForumComment $comment)

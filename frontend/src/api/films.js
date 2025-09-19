@@ -46,7 +46,6 @@ export const getSearchHistory = () => {
 // User actions
 // -----------------------------
 export const markAsWatched = (filmId) => {
-  console.log('films.js markAsWatched called with filmId:', filmId);
   if (!filmId) {
     console.error('films.js markAsWatched called with invalid filmId:', filmId);
     throw new Error('Invalid film ID');
@@ -56,7 +55,6 @@ export const markAsWatched = (filmId) => {
 };
 
 export const markAsUnwatched = (filmId) => {
-  console.log('films.js markAsUnwatched called with filmId:', filmId);
   if (!filmId) {
     console.error('films.js markAsUnwatched called with invalid filmId:', filmId);
     throw new Error('Invalid film ID');
@@ -66,7 +64,6 @@ export const markAsUnwatched = (filmId) => {
 };
 
 export const addToWatchlist = (filmId) => {
-  console.log('films.js addToWatchlist called with filmId:', filmId);
   if (!filmId) {
     console.error('films.js addToWatchlist called with invalid filmId:', filmId);
     throw new Error('Invalid film ID');
@@ -76,7 +73,6 @@ export const addToWatchlist = (filmId) => {
 };
 
 export const removeFromWatchlist = (filmId) => {
-  console.log('films.js removeFromWatchlist called with filmId:', filmId);
   if (!filmId) {
     console.error('films.js removeFromWatchlist called with invalid filmId:', filmId);
     throw new Error('Invalid film ID');
