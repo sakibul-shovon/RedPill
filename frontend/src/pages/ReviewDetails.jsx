@@ -291,97 +291,10 @@ const ReviewDetails = () => {
       {/* Review Content */}
       <div className="max-w-6xl mx-auto px-8 py-12">
         <div className="bg-gray-50 dark:bg-gray-800 rounded-2xl p-8 shadow-xl">
-          {/* User Profile */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
-                {review.user?.name?.charAt(0).toUpperCase() || 'U'}
-              </div>
-              <div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  {review.user?.name || 'Anonymous User'}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400">Reviewed on {formatDate(review.created_at)}</p>
-              </div>
-            </div>
 
-            {/* Action Buttons */}
-            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-              {/* Like Button */}
-              {isLoggedIn() && (
-                <button
-                  onClick={handleLike}
-                  className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-all duration-200 text-sm sm:text-base ${
-                    isLiked 
-                      ? 'bg-red-500 hover:bg-red-600 text-white' 
-                      : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300'
-                  }`}
-                >
-                  {isLiked ? <FaHeart /> : <FaRegHeart />}
-                  <span>{likesCount}</span>
-                </button>
-              )}
-
-              {/* Edit Button - Show for logged in users (temporarily for testing) */}
-              {isLoggedIn() && (
-                <button
-                  onClick={handleEdit}
-                  className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors text-sm sm:text-base"
-                >
-                  <FaEdit />
-                  <span className="hidden xs:inline">Edit</span>
-                </button>
-              )}
-
-              {/* Delete Button - Show for logged in users (temporarily for testing) */}
-              {isLoggedIn() && (
-                <button
-                  onClick={handleDelete}
-                  className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors text-sm sm:text-base"
-                >
-                  <FaTrash />
-                  <span className="hidden xs:inline">Delete</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Review Text */}
-          <div className="prose prose-gray dark:prose-invert max-w-none mb-8">
-            {isEditing ? (
-              <div className="space-y-4">
-                <textarea
-                  value={editContent}
-                  onChange={(e) => setEditContent(e.target.value)}
-                  rows={6}
-                  className="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Write your review..."
-                />
-                <div className="flex gap-3">
-                  <button
-                    onClick={handleSaveEdit}
-                    className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
-                  >
-                    Save Changes
-                  </button>
-                  <button
-                    onClick={handleCancelEdit}
-                    className="px-6 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition-colors"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <p className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed whitespace-pre-wrap">
-                {review.content || review.title || 'No review content available.'}
-              </p>
-            )}
-          </div>
-
-          {/* Movie Details */}
+          {/* Movie Details + Review Section Combined */}
           {review.film && (
-            <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <div className="mb-8 pb-8 border-b border-gray-200 dark:border-gray-700">
               <h4 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">About this Movie</h4>
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
@@ -400,9 +313,104 @@ const ReviewDetails = () => {
                     <p className="text-gray-700 dark:text-gray-300">{review.film.overview}</p>
                   </div>
                 )}
+                
+                {/* Review Author and Actions - Remove border */}
+                <div className="md:col-span-2 mt-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
+                        {review.user?.name?.charAt(0).toUpperCase() || 'U'}
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                          {review.user?.name || 'Anonymous User'}
+                        </h3>
+                        <p className="text-gray-600 dark:text-gray-400">Reviewed on {formatDate(review.created_at)}</p>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+                      {/* Like Button */}
+                      {isLoggedIn() && (
+                        <button
+                          onClick={handleLike}
+                          className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-all duration-200 text-sm sm:text-base ${
+                            isLiked 
+                              ? 'bg-red-500 hover:bg-red-600 text-white' 
+                              : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300'
+                          }`}
+                        >
+                          {isLiked ? <FaHeart /> : <FaRegHeart />}
+                          <span>{likesCount}</span>
+                        </button>
+                      )}
+
+                      {/* Edit Button */}
+                      {isLoggedIn() && (
+                        <button
+                          onClick={handleEdit}
+                          className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors text-sm sm:text-base"
+                        >
+                          <FaEdit />
+                          <span className="hidden xs:inline">Edit</span>
+                        </button>
+                      )}
+
+                      {/* Delete Button */}
+                      {isLoggedIn() && (
+                        <button
+                          onClick={handleDelete}
+                          className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors text-sm sm:text-base"
+                        >
+                          <FaTrash />
+                          <span className="hidden xs:inline">Delete</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Review Content - Inside the same box */}
+                <div className="md:col-span-2 mt-6">
+                  <h5 className="font-medium text-gray-600 dark:text-gray-300 mb-3">Review</h5>
+                  {isEditing ? (
+                    <div className="space-y-4">
+                      <textarea
+                        value={editContent}
+                        onChange={(e) => setEditContent(e.target.value)}
+                        rows={6}
+                        className="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="Write your review..."
+                      />
+                      <div className="flex gap-3">
+                        <button
+                          onClick={handleSaveEdit}
+                          className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
+                        >
+                          Save Changes
+                        </button>
+                        <button
+                          onClick={handleCancelEdit}
+                          className="px-6 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="bg-white dark:bg-gray-700 rounded-lg p-4 border border-gray-200 dark:border-gray-600">
+                      <p className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed whitespace-pre-wrap">
+                        {review.content || review.title || 'No review content available.'}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
+
+          {/* Remove the separate Review Text section */}
 
           {/* Comments Section */}
           <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
