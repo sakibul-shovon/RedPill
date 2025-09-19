@@ -23,23 +23,17 @@ export default function Friends() {
       // Current user profile
       const userData = await usersApi.getProfile();
       setCurrentUser(userData);
-      console.log("Current User:", userData);
-
       // Friends (already normalized by backend)
       const friendsData = await friendsApi.getFriends();
       setFriends(friendsData);
-      console.log("Friends List:", friendsData);
 
       // Pending requests
       const pendingData = await friendsApi.getPendingRequests();
       setPending(pendingData);
-      console.log("Pending Requests:", pendingData);
 
       // Outgoing requests
       const outgoingData = await friendsApi.getOutgoingRequests();
       setOutgoing(outgoingData);
-      console.log("Outgoing Requests:", outgoingData);
-
     } catch (err) {
       console.error(err);
     }
