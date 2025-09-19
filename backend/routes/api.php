@@ -126,12 +126,12 @@ Route::middleware('auth:api')->group(function () {
 
 
 // Publicly accessible reviews + comments
+Route::get('/reviews/recent', [ReviewController::class, 'recent'])->name('reviews.recent'); // Specific first
 Route::get('/reviews/{review}/comments', [CommentController::class, 'index'])->name('comments.index'); // Specific first
 Route::get('/reviews/{review}', [ReviewController::class, 'show'])->name('reviews.show'); // Generic after
 
 Route::get('/films/{film}/reviews', [ReviewController::class, 'index'])->name('reviews.index');
 Route::get('/users/{user}/reviews', [ReviewController::class, 'userReviews'])->name('reviews.user');
-Route::get('/reviews/recent', [ReviewController::class, 'recent'])->name('reviews.recent');
 
 Route::get('/genres', [GenreController::class, 'index']);
 
