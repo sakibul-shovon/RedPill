@@ -19,7 +19,22 @@ export default function UserProfile() {
     const fetchWatchlist = async () => {
         try {
             const response = await getWatchlist();
-            setWatchlist(response.data);
+            console.log('Profile page watchlist data:', response.data);
+            
+            // Process the data to match backend structure (response.data.data)
+            let processedData = [];
+            
+            if (response.data?.data && Array.isArray(response.data.data)) {
+                processedData = response.data.data;
+            } else if (Array.isArray(response.data)) {
+                processedData = response.data;
+            } else if (response.data?.watchlist) {
+                processedData = response.data.watchlist;
+            } else if (typeof response.data === 'object') {
+                processedData = [response.data];
+            }
+            
+            setWatchlist(processedData);
         } catch (err) {
             console.error('Watchlist error:', err);
         }

@@ -32,6 +32,22 @@ class UserFilmController extends Controller
     }
 
     /**
+     * Get user's watched movies
+     */
+    public function getWatched(Request $request)
+    {
+        $user = $request->user();
+        $watched = $user->films()
+            ->wherePivot('watched', true)
+            ->orderBy('title')
+            ->get();
+
+        return response()->json([
+            'data' => $watched
+        ]);
+    }
+
+    /**
      * Unmark a movie as watched.
      */
     public function unmarkWatched(Film $film, Request $request)

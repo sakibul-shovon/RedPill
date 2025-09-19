@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 import api from "../api/api";
 import { getFilm, getFilmReviews } from "../api/films";
-import { addToWatchlist, removeFromWatchlist } from "../api/watchlist";
+import { addToWatchlist, removeFromWatchlist, getWatchlist, markAsWatched, markAsUnwatched } from "../api/watchlist";
 import { isLoggedIn } from "../utils/auth"; // <- login check
 import TypewriterEffect from "../components/TypewriterEffect";
 import { ReviewCard } from "../components/ReviewCard";
@@ -329,6 +329,56 @@ export default function MovieDetail() {
   };
 
   const [isInWatchlist, setIsInWatchlist] = useState(false);
+  const [isWatched, setIsWatched] = useState(false);
+  const [watchlistError, setWatchlistError] = useState(null);
+
+  // Check if movie is in watchlist or already watched when component mounts
+  useEffect(() => {
+    if (isLoggedIn() && id) {
+      const checkMovieStatus = async () => {
+        try {
+          const response = await getWatchlist();
+          console.log("Watchlist data for MovieDetails:", response.data);
+          
+          // Process the data to get the correct structure
+          let processedData = [];
+          if (response.data?.data && Array.isArray(response.data.data)) {
+            processedData = response.data.data;
+          } else if (Array.isArray(response.data)) {
+            processedData = response.data;
+          } else if (response.data?.watchlist) {
+            processedData = response.data.watchlist;
+          }
+          
+          console.log("Processed watchlist data:", processedData);
+          
+          // Check if this movie is in the watchlist or watched
+          const movieData = processedData.find(item => item.id.toString() === id.toString());
+          console.log("Movie data found:", movieData);
+          
+          if (movieData) {
+            // Check for pivot data structure
+            if (movieData.pivot) {
+              setIsInWatchlist(movieData.pivot.watchlist === 1 || movieData.pivot.watchlist === true);
+              setIsWatched(movieData.pivot.watched === 1 || movieData.pivot.watched === true);
+            } else {
+              setIsInWatchlist(movieData.watchlist === true);
+              setIsWatched(movieData.watched === true);
+            }
+          } else {
+            setIsInWatchlist(false);
+            setIsWatched(false);
+          }
+          
+          console.log("Watchlist status:", { isInWatchlist: movieData?.pivot?.watchlist, isWatched: movieData?.pivot?.watched });
+        } catch (err) {
+          console.error("Error checking watchlist status:", err);
+        }
+      };
+      
+      checkMovieStatus();
+    }
+  }, [id]);
 
   const handleWatchlist = async () => {
     if (!isLoggedIn()) {
@@ -336,16 +386,81 @@ export default function MovieDetail() {
       return;
     }
 
+    // Clear any previous errors
+    setWatchlistError(null);
+
     try {
       if (isInWatchlist) {
         await removeFromWatchlist(id);
         setIsInWatchlist(false);
       } else {
+        // Check if movie is already watched
+        if (isWatched) {
+          setWatchlistError("You've already marked this movie as watched. You can't add it to your watchlist.");
+          return;
+        }
+        
         await addToWatchlist(id);
         setIsInWatchlist(true);
       }
     } catch (error) {
       console.error('Watchlist error:', error);
+      // Show user-friendly error message from API
+      if (error.message) {
+        setWatchlistError(error.message);
+      } else {
+        setWatchlistError("Failed to update watchlist");
+      }
+    }
+  };
+  
+  const handleWatched = async () => {
+    if (!isLoggedIn()) {
+      navigate('/login');
+      return;
+    }
+
+    setWatchlistError(null);
+    console.log("handleWatched called, current status:", { isWatched, isInWatchlist, id });
+
+    try {
+      if (isWatched) {
+        console.log("Marking as unwatched with ID:", id, typeof id);
+        // Check if id is valid
+        if (!id) {
+          console.error("Invalid movie ID for markAsUnwatched:", id);
+          setWatchlistError("Invalid movie ID");
+          return;
+        }
+        const response = await markAsUnwatched(id);
+        console.log("Unwatched response:", response);
+        setIsWatched(false);
+      } else {
+        console.log("Marking as watched with ID:", id, typeof id);
+        // Check if id is valid
+        if (!id) {
+          console.error("Invalid movie ID for markAsWatched:", id);
+          setWatchlistError("Invalid movie ID");
+          return;
+        }
+        const response = await markAsWatched(id);
+        console.log("Watched response:", response);
+        setIsWatched(true);
+        
+        // If the movie is in watchlist, remove it (based on your API logic)
+        if (isInWatchlist) {
+          console.log("Movie is in watchlist, removing it");
+          await removeFromWatchlist(id);
+          setIsInWatchlist(false);
+        }
+      }
+    } catch (error) {
+      console.error('Watched status error:', error);
+      if (error.message) {
+        setWatchlistError(error.message);
+      } else {
+        setWatchlistError("Failed to update watched status");
+      }
     }
   };
 
@@ -446,18 +561,39 @@ export default function MovieDetail() {
                 className="w-full h-[380px] object-cover"
               />
             </div>
-            <div className="mt-4 flex gap-2">
-              <button 
-                onClick={handleWatchlist} 
-                className={`flex-1 px-4 py-2 rounded-md font-semibold ${
-                  isInWatchlist 
-                    ? 'bg-red-600 text-white hover:bg-red-700' 
-                    : 'bg-gray-900 text-white dark:bg-white dark:text-black border border-gray-800 dark:border-white/90'
-                }`}
-              >
-                {isInWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
-              </button>
-              <button onClick={openTrailer} className="flex-1 px-4 py-2 rounded-md bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/20 text-gray-900 dark:text-white text-center hover:bg-gray-100/20">Watch Trailer</button>
+            <div className="mt-4 flex flex-col gap-2">
+              {watchlistError && (
+                <div className="p-2 bg-red-100 border border-red-300 text-red-800 rounded-md text-sm">
+                  {watchlistError}
+                </div>
+              )}
+              <div className="flex flex-col gap-2">
+                <div className="flex gap-2">
+                  <button 
+                    onClick={handleWatchlist} 
+                    className={`flex-1 px-4 py-2 rounded-md font-semibold ${
+                      isInWatchlist 
+                        ? 'bg-red-600 text-white hover:bg-red-700' 
+                        : 'bg-gray-900 text-white dark:bg-white dark:text-black border border-gray-800 dark:border-white/90'
+                    }`}
+                    disabled={!isLoggedIn() || (isWatched && !isInWatchlist)}
+                  >
+                    {isInWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
+                  </button>
+                  <button 
+                    onClick={handleWatched}
+                    className={`flex-1 px-4 py-2 rounded-md font-semibold ${
+                      isWatched 
+                        ? 'bg-green-600 text-white hover:bg-green-700' 
+                        : 'bg-gray-700 text-white hover:bg-gray-800'
+                    }`}
+                    disabled={!isLoggedIn()}
+                  >
+                    {isWatched ? 'Watched' : 'Mark as Watched'}
+                  </button>
+                </div>
+                <button onClick={openTrailer} className="w-full px-4 py-2 rounded-md bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/20 text-gray-900 dark:text-white text-center hover:bg-gray-100/20">Watch Trailer</button>
+              </div>
             </div>
           </div>
 
