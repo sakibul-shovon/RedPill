@@ -16,7 +16,6 @@ api.interceptors.request.use(config => {
 
 export default api;
 
-// Forum Posts
 export const getPosts = () => api.get('/forum/posts');
 export const getPost = (postId) => api.get(`/forum/posts/${postId}`);
 export const createPost = (data) => api.post('/forum/posts', data);
@@ -25,10 +24,10 @@ export const deletePost = (postId) => api.delete(`/forum/posts/${postId}`);
 export const likePost = (postId) => api.post(`/forum/posts/${postId}/like`);
 export const unlikePost = (postId) => api.delete(`/forum/posts/${postId}/like`);
 
-// Forum Comments
 export const getComments = (postId) => api.get(`/forum/posts/${postId}/comments`);
 export const createComment = (postId, data) => api.post(`/forum/posts/${postId}/comments`, data);
 export const updateComment = (commentId, data) => api.put(`/forum/comments/${commentId}`, data);
 export const deleteComment = (commentId) => api.delete(`/forum/comments/${commentId}`);
 export const likeComment = (commentId) => api.post(`/forum/comments/${commentId}/like`);
 export const unlikeComment = (commentId) => api.delete(`/forum/comments/${commentId}/like`);
+

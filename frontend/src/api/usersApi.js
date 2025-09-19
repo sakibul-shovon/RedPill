@@ -13,10 +13,26 @@ export const usersApi = {
       const response = await axios.get(`${API_URL}/users/profile`, {
         headers: {
           ...getAuthHeader(),
-          'Accept': 'application/json',
+          Accept: "application/json",
         },
       });
-      return response.data; // adjust according to your backend structure
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
+
+  /**
+   * Visit another user's profile (requires friendship)
+   * Returns user's forum posts, watchlist, watched films, and reviews
+   */
+  visitProfile: async (userId, pageParams = {}) => {
+    try {
+      const response = await axios.get(`${API_URL}/users/${userId}/profile`, {
+        headers: getAuthHeader(),
+        params: pageParams, // allows ?page=2 for pagination
+      });
+      return response.data;
     } catch (error) {
       throw error.response?.data || error.message;
     }

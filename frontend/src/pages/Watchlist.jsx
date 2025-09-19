@@ -6,20 +6,20 @@ import { getWatchlist, getWatched, markAsWatched, markAsUnwatched } from "../api
 function Pagination({ currentPage, totalPages, onPageChange }) {
   const pages = [];
   const maxVisiblePages = 5;
-  
+
   let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
   let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-  
+
   if (endPage - startPage < maxVisiblePages - 1) {
     startPage = Math.max(1, endPage - maxVisiblePages + 1);
   }
-  
+
   for (let i = startPage; i <= endPage; i++) {
     pages.push(i);
   }
-  
+
   if (totalPages <= 1) return null;
-  
+
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
       <button
@@ -29,7 +29,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
       >
         Prev
       </button>
-      
+
       {startPage > 1 && (
         <>
           <button
@@ -41,21 +41,20 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
           {startPage > 2 && <span className="text-gray-500">...</span>}
         </>
       )}
-      
+
       {pages.map(page => (
         <button
           key={page}
           onClick={() => onPageChange(page)}
-          className={`px-2 xs:px-3 py-2 rounded-md transition-colors text-sm ${
-            page === currentPage
+          className={`px-2 xs:px-3 py-2 rounded-md transition-colors text-sm ${page === currentPage
               ? 'bg-blue-600 text-white'
               : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700'
-          }`}
+            }`}
         >
           {page}
         </button>
       ))}
-      
+
       {endPage < totalPages && (
         <>
           {endPage < totalPages - 1 && <span className="text-gray-500">...</span>}
@@ -67,7 +66,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
           </button>
         </>
       )}
-      
+
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
@@ -93,14 +92,13 @@ function Poster({ src, alt }) {
 
 function GridCard({ item, onToggleWatched, onToggleUnwatched }) {
   // Log the item to understand its structure
-  console.log('GridCard item:', item);
 
   // Handle both direct properties or pivot properties
   const isWatched = item.pivot?.watched === 1 || item.pivot?.watched === true || item.watched === true;
   const itemId = item.id;
   const posterPath = item.poster_path || item.poster;
   const releaseDate = item.release_date || item.year;
-  
+
   // Handle rating more carefully to avoid the toFixed error
   let rating = null;
   if (typeof item.vote_average === 'number') {
@@ -112,15 +110,7 @@ function GridCard({ item, onToggleWatched, onToggleUnwatched }) {
   } else if (typeof item.rating === 'string' && !isNaN(parseFloat(item.rating))) {
     rating = parseFloat(item.rating);
   }
-  
-  console.log('Processed values:', { 
-    isWatched, 
-    posterPath, 
-    releaseDate, 
-    rating, 
-    ratingType: typeof rating
-  });
-  
+
   // Determine proper poster URL
   let posterUrl = null;
   if (posterPath) {
@@ -142,9 +132,9 @@ function GridCard({ item, onToggleWatched, onToggleUnwatched }) {
       {/* Movie Poster */}
       <Link to={`/movies/${item.id}`} className="block relative">
         <div className="aspect-[2/3] bg-gray-100 dark:bg-gray-700">
-          <img 
-            src={posterUrl || "https://via.placeholder.com/300x450?text=No+Image"} 
-            alt={item.title} 
+          <img
+            src={posterUrl || "https://via.placeholder.com/300x450?text=No+Image"}
+            alt={item.title}
             className="w-full h-full object-cover"
           />
         </div>
@@ -185,8 +175,6 @@ function GridCard({ item, onToggleWatched, onToggleUnwatched }) {
             <button
               className="w-full px-3 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-colors"
               onClick={() => {
-                console.log("Mark as Watched button clicked for item:", item);
-                console.log("Item ID:", itemId);
                 onToggleWatched(itemId);
               }}
             >
@@ -197,8 +185,6 @@ function GridCard({ item, onToggleWatched, onToggleUnwatched }) {
             <button
               className="w-full px-3 py-2 rounded-md bg-green-600 hover:bg-green-700 text-white font-medium text-sm transition-colors"
               onClick={() => {
-                console.log("Mark as Unwatched button clicked for item:", item);
-                console.log("Item ID:", itemId);
                 onToggleUnwatched(itemId);
               }}
             >
@@ -220,7 +206,7 @@ function Watchlist() {
   const [watchedItems, setWatchedItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
+
   // Pagination states
   const [watchlistPage, setWatchlistPage] = useState(1);
   const [watchedPage, setWatchedPage] = useState(1);
@@ -235,34 +221,12 @@ function Watchlist() {
         getWatched()
       ]);
 
-      // Process watchlist
-      let processedWatchlist = [];
-      if (watchlistRes.data?.data && Array.isArray(watchlistRes.data.data)) {
-        processedWatchlist = watchlistRes.data.data;
-      } else if (Array.isArray(watchlistRes.data)) {
-        processedWatchlist = watchlistRes.data;
-      } else if (watchlistRes.data?.watchlist) {
-        processedWatchlist = watchlistRes.data.watchlist;
-      } else if (typeof watchlistRes.data === 'object') {
-        processedWatchlist = [watchlistRes.data];
-      }
+      // Since our API now returns arrays directly, we can just set them
+      setWatchlistItems(Array.isArray(watchlistRes) ? watchlistRes : []);
+      setWatchedItems(Array.isArray(watchedRes) ? watchedRes : []);
 
-      // Process watched
-      let processedWatched = [];
-      if (watchedRes.data && Array.isArray(watchedRes.data)) {
-        processedWatched = watchedRes.data;
-      } else if (watchedRes.data?.data && Array.isArray(watchedRes.data.data)) {
-        processedWatched = watchedRes.data.data;
-      } else if (watchedRes.data?.watched) {
-        processedWatched = watchedRes.data.watched;
-      } else if (typeof watchedRes.data === 'object') {
-        processedWatched = [watchedRes.data];
-      }
-
-      setWatchlistItems(processedWatchlist);
-      setWatchedItems(processedWatched);
       setLoading(false);
-      
+
       // Reset pagination when data changes
       setWatchlistPage(1);
       setWatchedPage(1);
@@ -280,13 +244,13 @@ function Watchlist() {
   // Pagination calculations
   const watchlistTotalPages = Math.ceil(watchlistItems.length / itemsPerPage);
   const watchedTotalPages = Math.ceil(watchedItems.length / itemsPerPage);
-  
+
   // Get paginated data
   const paginatedWatchlist = watchlistItems.slice(
     (watchlistPage - 1) * itemsPerPage,
     watchlistPage * itemsPerPage
   );
-  
+
   const paginatedWatched = watchedItems.slice(
     (watchedPage - 1) * itemsPerPage,
     watchedPage * itemsPerPage
@@ -304,7 +268,6 @@ function Watchlist() {
 
   const handleMarkWatched = async (id) => {
     try {
-      console.log("Marking as watched with id:", id, typeof id);
       if (!id) {
         console.error("Invalid ID passed to handleMarkWatched:", id);
         alert("Cannot mark as watched: Invalid film ID");
@@ -312,7 +275,6 @@ function Watchlist() {
       }
       const filmId = typeof id === 'string' ? parseInt(id, 10) : id;
       const response = await markAsWatched(filmId);
-      console.log("Mark as watched response:", response);
       fetchLists(); // This will reset pagination automatically
     } catch (e) {
       console.error("Failed to mark as watched:", e);
@@ -322,7 +284,6 @@ function Watchlist() {
 
   const handleMarkUnwatched = async (id) => {
     try {
-      console.log("Marking as unwatched with id:", id, typeof id);
       if (!id) {
         console.error("Invalid ID passed to handleMarkUnwatched:", id);
         alert("Cannot mark as unwatched: Invalid film ID");
@@ -330,7 +291,6 @@ function Watchlist() {
       }
       const filmId = typeof id === 'string' ? parseInt(id, 10) : id;
       const response = await markAsUnwatched(filmId);
-      console.log("Mark as unwatched response:", response);
       fetchLists(); // This will reset pagination automatically
     } catch (e) {
       console.error("Failed to mark as unwatched:", e);
@@ -346,14 +306,14 @@ function Watchlist() {
             <h1 className="text-2xl xs:text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white">Your Watchlist</h1>
             <p className="text-gray-600 dark:text-gray-400 text-sm xs:text-base">Save titles to watch later and track your progress.</p>
           </div>
-          <button 
+          <button
             onClick={fetchLists}
             className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
           >
             Refresh
           </button>
         </div>
-        
+
         {loading ? (
           <div className="text-center py-20">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -362,7 +322,7 @@ function Watchlist() {
         ) : error ? (
           <div className="text-center py-20">
             <div className="text-red-500 text-lg mb-4">{error}</div>
-            <button 
+            <button
               onClick={fetchLists}
               className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
             >
@@ -399,7 +359,7 @@ function Watchlist() {
                 </>
               )}
             </section>
-            
+
             <section>
               <h2 className="text-xl font-bold mb-6 text-gray-900 dark:text-white">Watched ({watchedItems.length} movies)</h2>
               {watchedItems.length === 0 ? (
@@ -415,7 +375,7 @@ function Watchlist() {
                         <GridCard
                           key={item.id}
                           item={item}
-                          onToggleWatched={() => {}}
+                          onToggleWatched={() => { }}
                           onToggleUnwatched={handleMarkUnwatched}
                         />
                       ))}

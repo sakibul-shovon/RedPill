@@ -24,19 +24,21 @@ const Navbar = () => {
     <>
       <Link to="/" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Home</Link>
       <Link to="/ai" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Ai</Link>
-      <Link to="/forum" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Forum</Link>
-      <Link to="/friends" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Friends</Link>
-      {logged && (
+      {logged && user && (
         <>
+          <Link to="/forum" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Forum</Link>
+          <Link to="/friends" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Friends</Link>
+          <Link to="/friends/activity" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Activity Feed</Link>
           <Link to="/watchlist" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Watchlist</Link>
           <Link to="/profile" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Profile</Link>
-          {user && user.role === 1 && (
+          {user.role === 1 && (
             <Link to="/admin" className="text-yellow-400 hover:text-white px-3 py-1 rounded-md transition font-bold" onClick={() => setDrawerOpen(false)}>Admin Dashboard</Link>
           )}
         </>
       )}
     </>
   );
+
 
   // Auth buttons as a component for reuse
   const AuthButtons = () => (

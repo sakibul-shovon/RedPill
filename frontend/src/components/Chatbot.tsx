@@ -65,7 +65,6 @@ interface RateLimitStorage {
 const Chatbot: React.FC = () => {
   // Initialize Gemini API with environment variable
   const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-  // console.log('API Key:', GEMINI_API_KEY ? 'Found' : 'Not found');
   const genAI = GEMINI_API_KEY ? new GoogleGenerativeAI(GEMINI_API_KEY) : null;
 
   const [isOpen, setIsOpen] = useState(false);

@@ -8,13 +8,13 @@ import ReviewComments from '../components/ReviewComments';
 const ReviewDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  
+
   const [review, setReview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentsLoading, setCommentsLoading] = useState(false);
-  
+
   // New states for like/edit/delete functionality
   const [isLiked, setIsLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(0);
@@ -24,7 +24,7 @@ const ReviewDetails = () => {
 
   const fetchComments = async () => {
     if (!id) return;
-    
+
     setCommentsLoading(true);
     try {
       const response = await getReviewComments(id);
@@ -107,27 +107,24 @@ const ReviewDetails = () => {
 
     const fetchReview = async () => {
       try {
-        console.log('Fetching review ID:', id);
-        const response = await fetch(`http://localhost:8000/api/reviews/${id}`, {
-          method: 'GET',
+
+        const response = await fetch(`${API_URL}/api/reviews/${id}`, {
+          method: "GET",
           headers: {
-            'Accept': 'application/json',
+            Accept: "application/json",
           },
         });
 
-        console.log('Response status:', response.status);
-        
+
         if (response.ok) {
           const data = await response.json();
-          console.log('Review data received:', data);
           setReview(data);
           setError(null);
-          
+
           // Initialize like status and count
           setIsLiked(data.is_liked || false);
           setLikesCount(data.likes_count || 0);
         } else {
-          console.log('Response not ok:', response.status);
           setError(`Review not found (${response.status})`);
         }
       } catch (err) {
@@ -211,11 +208,11 @@ const ReviewDetails = () => {
     );
   }
 
-  const movieBackdrop = review.film?.backdrop_path 
+  const movieBackdrop = review.film?.backdrop_path
     ? `https://image.tmdb.org/t/p/original${review.film.backdrop_path}`
     : null;
 
-  const moviePoster = review.film?.poster_path 
+  const moviePoster = review.film?.poster_path
     ? `https://image.tmdb.org/t/p/w500${review.film.poster_path}`
     : null;
 
@@ -224,7 +221,7 @@ const ReviewDetails = () => {
       {/* Hero Section */}
       <div className="relative">
         {movieBackdrop ? (
-          <div 
+          <div
             className="h-96 bg-cover bg-center relative"
             style={{
               backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(17,24,39,0.9)), url(${movieBackdrop})`
@@ -235,7 +232,7 @@ const ReviewDetails = () => {
         ) : (
           <div className="h-96 bg-gradient-to-b from-gray-200 dark:from-gray-800 to-white dark:to-gray-900"></div>
         )}
-        
+
         {/* Back Button */}
         <button
           onClick={() => navigate('/')}
@@ -262,7 +259,7 @@ const ReviewDetails = () => {
                 <h1 className="text-4xl font-bold mb-2">
                   {review.film?.title || 'Movie Review'}
                 </h1>
-                
+
                 <div className="flex items-center gap-6 mb-4 text-gray-300">
                   <div className="flex items-center gap-2">
                     <FaCalendarAlt />
@@ -313,7 +310,7 @@ const ReviewDetails = () => {
                     <p className="text-gray-700 dark:text-gray-300">{review.film.overview}</p>
                   </div>
                 )}
-                
+
                 {/* Review Author and Actions - Remove border */}
                 <div className="md:col-span-2 mt-6">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -335,11 +332,10 @@ const ReviewDetails = () => {
                       {isLoggedIn() && (
                         <button
                           onClick={handleLike}
-                          className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-all duration-200 text-sm sm:text-base ${
-                            isLiked 
-                              ? 'bg-red-500 hover:bg-red-600 text-white' 
+                          className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg transition-all duration-200 text-sm sm:text-base ${isLiked
+                              ? 'bg-red-500 hover:bg-red-600 text-white'
                               : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300'
-                          }`}
+                            }`}
                         >
                           {isLiked ? <FaHeart /> : <FaRegHeart />}
                           <span>{likesCount}</span>
