@@ -87,19 +87,37 @@ class FriendshipController extends Controller
     }
 
     // List accepted friends
+    // In FriendshipController
     public function list()
     {
         $userId = Auth::id();
 
-        $friends = Friendship::where(function ($q) use ($userId) {
-            $q->where('requester_id', $userId)
-                ->orWhere('receiver_id', $userId);
-        })->where('status', 'accepted')
+        $friendships = Friendship::where('status', 'accepted')
+            ->where(function ($q) use ($userId) {
+                $q->where('requester_id', $userId)
+                    ->orWhere('receiver_id', $userId);
+            })
             ->with(['requester', 'receiver'])
             ->get();
 
+        // Map each friendship to include 'friend' = the other user
+        $friends = $friendships->map(function ($friendship) use ($userId) {
+            $friend = $friendship->requester_id === $userId
+                ? $friendship->receiver
+                : $friendship->requester;
+
+            return [
+                'id' => $friendship->id,
+                'status' => $friendship->status,
+                'created_at' => $friendship->created_at,
+                'updated_at' => $friendship->updated_at,
+                'friend' => $friend,
+            ];
+        });
+
         return response()->json($friends);
     }
+
 
     // List incoming pending requests
     public function pending()
@@ -111,8 +129,20 @@ class FriendshipController extends Controller
             ->with('requester')
             ->get();
 
-        return response()->json($requests);
+        // Map to include 'friend' = requester
+        $pending = $requests->map(function ($request) {
+            return [
+                'id' => $request->id,
+                'status' => $request->status,
+                'created_at' => $request->created_at,
+                'updated_at' => $request->updated_at,
+                'friend' => $request->requester,
+            ];
+        });
+
+        return response()->json($pending);
     }
+
 
     // List outgoing pending requests
     public function outgoing()
@@ -124,21 +154,17 @@ class FriendshipController extends Controller
             ->with('receiver')
             ->get();
 
-        return response()->json($requests);
-    }
+        // Map to include 'friend' = receiver
+        $outgoing = $requests->map(function ($request) {
+            return [
+                'id' => $request->id,
+                'status' => $request->status,
+                'created_at' => $request->created_at,
+                'updated_at' => $request->updated_at,
+                'friend' => $request->receiver,
+            ];
+        });
 
-    // In FriendshipController
-    public function getFriends()
-    {
-        $userId = auth()->id();
-        $friends = \App\Models\Friendship::with(['requester', 'receiver'])
-            ->where('status', 'accepted')
-            ->where(function ($q) use ($userId) {
-                $q->where('requester_id', $userId)
-                    ->orWhere('receiver_id', $userId);
-            })
-            ->get();
-
-        return response()->json($friends);
+        return response()->json($outgoing);
     }
 }
