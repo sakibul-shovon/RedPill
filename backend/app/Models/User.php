@@ -82,9 +82,19 @@ class User extends Authenticatable
 
     public function friends()
     {
-        return $this->belongsToMany(User::class, 'friendships', 'requester_id', 'receiver_id')
-            ->wherePivot('status', 'accepted')
-            ->withTimestamps()
-            ->withPivot('status');
+        $userId = $this->id;
+
+        return User::whereIn('id', function ($query) use ($userId) {
+            $query->selectRaw("CASE 
+                WHEN requester_id = ? THEN receiver_id
+                ELSE requester_id
+            END as friend_id", [$userId])
+                ->from('friendships')
+                ->where('status', 'accepted')
+                ->where(function ($q) use ($userId) {
+                    $q->where('requester_id', $userId)
+                        ->orWhere('receiver_id', $userId);
+                });
+        });
     }
 }

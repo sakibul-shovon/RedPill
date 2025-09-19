@@ -1,28 +1,57 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/api'; // axios instance or wrapper
+import api from '../api/api';
 
 export default function UserReviewsSection({ userId }) {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
   const navigate = useNavigate();
 
-  useEffect(() => {
+  const fetchReviews = async (pageNumber = 1) => {
     if (!userId) return;
-
     setLoading(true);
-    api
-      .get(`/users/${userId}/reviews`)
-      .then(res => {
-        const data = Array.isArray(res.data) ? res.data : res;
-        setReviews(data);
-      })
-      .catch(err => {
-        console.error('Failed to fetch user reviews:', err);
+
+    try {
+      const res = await api.get(`/users/${userId}/reviews`, {
+        params: { page: pageNumber },
+      });
+
+      const paginated = res.data.reviews; // Laravel paginator: { data, current_page, last_page }
+
+      if (!paginated || !paginated.data) {
         setReviews([]);
-      })
-      .finally(() => setLoading(false));
+        setPage(1);
+        setLastPage(1);
+        return;
+      }
+
+      setReviews(paginated.data);
+      setPage(paginated.current_page);
+      setLastPage(paginated.last_page);
+    } catch (error) {
+      console.error('Failed to fetch reviews:', error);
+      setReviews([]);
+      setPage(1);
+      setLastPage(1);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Initial load when userId changes
+  useEffect(() => {
+    fetchReviews(1);
   }, [userId]);
+
+  const handlePrev = () => {
+    if (page > 1) fetchReviews(page - 1);
+  };
+
+  const handleNext = () => {
+    if (page < lastPage) fetchReviews(page + 1);
+  };
 
   return (
     <section className="mb-6">
@@ -31,6 +60,22 @@ export default function UserReviewsSection({ userId }) {
           <h2 className="text-gray-900 dark:text-white text-lg md:text-xl font-semibold tracking-tight">
             Reviews
           </h2>
+          <div className="flex gap-2 text-sm">
+            <button
+              onClick={handlePrev}
+              disabled={page === 1 || loading}
+              className="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded disabled:opacity-50"
+            >
+              Prev
+            </button>
+            <button
+              onClick={handleNext}
+              disabled={page === lastPage || loading}
+              className="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -54,6 +99,12 @@ export default function UserReviewsSection({ userId }) {
                 </div>
               </button>
             ))}
+          </div>
+        )}
+
+        {!loading && reviews.length > 0 && (
+          <div className="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
+            Page {page} of {lastPage}
           </div>
         )}
       </div>

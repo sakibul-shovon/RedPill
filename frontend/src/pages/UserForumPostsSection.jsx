@@ -1,29 +1,46 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getPosts } from '../api/api'; // import your axios wrapper
+import api from '../api/api'; // your axios instance
 
 export default function UserForumPostsSection({ userId }) {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
   const navigate = useNavigate();
 
-  useEffect(() => {
+  const fetchPosts = async (pageNumber = 1) => {
     if (!userId) return;
-
     setLoading(true);
-    // Fetch all forum posts and filter by userId
-    getPosts()
-      .then(res => {
-        const data = Array.isArray(res.data) ? res.data : [];
-        const userPosts = data.filter(post => post.user_id === userId);
-        setPosts(userPosts);
-      })
-      .catch(err => {
-        console.error('Failed to fetch forum posts:', err);
-        setPosts([]);
-      })
-      .finally(() => setLoading(false));
-  }, [userId]);
+    try {
+      const res = await api.get(`/users/${userId}/forum-posts`, {
+        params: { page: pageNumber },
+      });
+
+      // Laravel paginated data
+      const paginated = res.data.forum_posts;
+      setPosts(paginated?.data || []);
+      setPage(paginated?.current_page || 1);
+      setLastPage(paginated?.last_page || 1);
+    } catch (err) {
+      console.error('Failed to fetch user forum posts:', err);
+      setPosts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPosts(page);
+  }, [userId, page]);
+
+  const handlePrev = () => {
+    if (page > 1) setPage(prev => prev - 1);
+  };
+
+  const handleNext = () => {
+    if (page < lastPage) setPage(prev => prev + 1);
+  };
 
   return (
     <section className="mb-6">
@@ -32,6 +49,22 @@ export default function UserForumPostsSection({ userId }) {
           <h2 className="text-gray-900 dark:text-white text-lg md:text-xl font-semibold tracking-tight">
             Forum Posts
           </h2>
+          <div className="flex gap-2 text-sm">
+            <button
+              onClick={handlePrev}
+              disabled={page === 1 || loading}
+              className="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded disabled:opacity-50"
+            >
+              Prev
+            </button>
+            <button
+              onClick={handleNext}
+              disabled={page === lastPage || loading}
+              className="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -43,18 +76,25 @@ export default function UserForumPostsSection({ userId }) {
             {posts.map(post => (
               <button
                 key={post.id}
-                onClick={() => navigate(`/forums/${post.id}`)}
+                onClick={() => navigate(`/forum/${post.id}`)}
                 className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white/60 dark:bg-gray-800/40 hover:bg-white/80 dark:hover:bg-gray-800/60 hover:border-gray-300 dark:hover:border-white/20 p-4 text-left transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-yellow-400/70"
               >
                 <div className="flex items-center justify-between mb-1 text-xs text-gray-500 dark:text-gray-400">
                   <span>{new Date(post.created_at).toLocaleDateString()}</span>
-                  {post.title && <span>{post.title}</span>}
+                  <span>{post.title}</span>
                 </div>
                 <div className="text-gray-600 dark:text-gray-400 text-sm line-clamp-2">
                   {post.content || <i>No content</i>}
                 </div>
               </button>
             ))}
+          </div>
+        )}
+
+        {/* Pagination Info */}
+        {!loading && posts.length > 0 && (
+          <div className="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
+            Page {page} of {lastPage}
           </div>
         )}
       </div>

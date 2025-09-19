@@ -4,6 +4,7 @@ import { usersApi } from '../api/usersApi';
 import { getWatchlist, getWatched } from '../api/watchlist';
 import { FaFilm, FaStar, FaComment, FaThumbsUp, FaBookmark } from 'react-icons/fa';
 import UserReviewsSection from './UserReviewsSection';
+import UserForumPostsSection from './UserForumPostsSection';
 
 export default function UserProfile() {
     const { id } = useParams(); // if visiting /profile/:id
@@ -78,7 +79,8 @@ export default function UserProfile() {
                 />
                 <MoviesSection title="Watchlist" movies={watchlist} linkPrefix="/movies" />
                 <MoviesSection title="Watched Movies" movies={watched} linkPrefix="/movies" />                
-                <UserReviewsSection userId={profile.id} username={profile.username} />
+                <UserReviewsSection userId={profile.id} />
+                <UserForumPostsSection userId={profile.id} />
                 <UserActivity profile={profile} />
             </div>
         </div>

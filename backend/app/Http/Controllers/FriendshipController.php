@@ -18,14 +18,14 @@ class FriendshipController extends Controller
         }
 
         // Check if there is an active pending request or already accepted friendship
-        $exists = Friendship::where(function($q) use ($userId, $receiverId) {
+        $exists = Friendship::where(function ($q) use ($userId, $receiverId) {
             $q->where('requester_id', $userId)
-              ->where('receiver_id', $receiverId)
-              ->whereIn('status', ['pending', 'accepted']);
-        })->orWhere(function($q) use ($userId, $receiverId) {
+                ->where('receiver_id', $receiverId)
+                ->whereIn('status', ['pending', 'accepted']);
+        })->orWhere(function ($q) use ($userId, $receiverId) {
             $q->where('requester_id', $receiverId)
-              ->where('receiver_id', $userId)
-              ->whereIn('status', ['pending', 'accepted']);
+                ->where('receiver_id', $userId)
+                ->whereIn('status', ['pending', 'accepted']);
         })->first();
 
         if ($exists) {
@@ -93,10 +93,10 @@ class FriendshipController extends Controller
 
         $friends = Friendship::where(function ($q) use ($userId) {
             $q->where('requester_id', $userId)
-              ->orWhere('receiver_id', $userId);
+                ->orWhere('receiver_id', $userId);
         })->where('status', 'accepted')
-          ->with(['requester', 'receiver'])
-          ->get();
+            ->with(['requester', 'receiver'])
+            ->get();
 
         return response()->json($friends);
     }
@@ -125,5 +125,20 @@ class FriendshipController extends Controller
             ->get();
 
         return response()->json($requests);
+    }
+
+    // In FriendshipController
+    public function getFriends()
+    {
+        $userId = auth()->id();
+        $friends = \App\Models\Friendship::with(['requester', 'receiver'])
+            ->where('status', 'accepted')
+            ->where(function ($q) use ($userId) {
+                $q->where('requester_id', $userId)
+                    ->orWhere('receiver_id', $userId);
+            })
+            ->get();
+
+        return response()->json($friends);
     }
 }

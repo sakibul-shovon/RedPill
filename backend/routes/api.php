@@ -16,6 +16,7 @@ use App\Http\Controllers\FriendshipController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ForumCommentController;
 use App\Http\Controllers\ForumPostController;
+use App\Http\Controllers\FriendActivityController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,7 +46,6 @@ Route::middleware('auth:api')->get('/users/{id}/profile', [UserController::class
 
 Route::middleware('auth:api')->group(function () {
     Route::get('/users/{id}/forum-posts', [UserController::class, 'profileForumPosts']);
-    Route::get('/users/{id}/reviews', [UserController::class, 'profileReviews']);
     Route::get('/users/{id}/watchlist', [UserController::class, 'profileWatchlist']);
     Route::get('/users/{id}/watched', [UserController::class, 'profileWatched']);
 });
@@ -147,3 +147,4 @@ Route::get('/search/history', [\App\Http\Controllers\SearchController::class, 'h
 
 Route::middleware('auth:api')->get('/watched', [App\Http\Controllers\UserFilmController::class, 'getWatched']);
 
+Route::middleware('auth:api')->get('/friends/activities', [FriendActivityController::class, 'index']);

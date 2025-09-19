@@ -60,7 +60,7 @@ class UserController extends Controller
         $users = User::where('id', '!=', $authUserId)
             ->where(function ($q) use ($query) {
                 $q->where('name', 'like', "%{$query}%")
-                  ->orWhere('username', 'like', "%{$query}%");
+                    ->orWhere('username', 'like', "%{$query}%");
             })
             ->limit(20)
             ->get(['id', 'name', 'username']);
@@ -126,4 +126,27 @@ class UserController extends Controller
             'forum_posts' => $forum_posts
         ], 200);
     }
+
+    public function profileForumPosts($id)
+    {
+        try {
+            $user = User::findOrFail($id);
+
+            // Paginate forum posts, 10 per page
+            $posts = ForumPost::where('user_id', $user->id)
+                ->latest()
+                ->paginate(10); // <-- pagination
+
+            return response()->json([
+                'user_id' => $user->id,
+                'forum_posts' => $posts
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to fetch forum posts',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
 }

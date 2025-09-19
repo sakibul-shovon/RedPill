@@ -14,25 +14,47 @@ export default function Friends() {
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
 
+  const userId = Number(localStorage.getItem("userId"));
+
+  // Normalize friends list: always pick the "other" user
+  const normalizeFriends = (list) => {
+    return list
+      .map(f => {
+        const friend = f.requester.id === userId ? f.receiver : f.requester;
+        return { ...f, friend };
+      })
+      .filter(f => f.friend && f.friend.id !== userId);
+  };
+
   const fetchData = async () => {
     setLoading(true);
     try {
-      setFriends(await friendsApi.getFriends());
-      setPending(await friendsApi.getPendingRequests());
-      setOutgoing(await friendsApi.getOutgoingRequests());
+      const friendsData = await friendsApi.getFriends();
+      setFriends(normalizeFriends(friendsData));
+
+      const pendingData = await friendsApi.getPendingRequests();
+      setPending(pendingData);
+
+      const outgoingData = await friendsApi.getOutgoingRequests();
+      setOutgoing(outgoingData);
     } catch (err) {
       console.error(err);
     }
     setLoading(false);
   };
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   // Friend actions
-  const handleAccept = async (id) => { await friendsApi.acceptRequest(id); fetchData(); };
-  const handleDecline = async (id) => { await friendsApi.declineRequest(id); fetchData(); };
-  const handleUnfriend = async (id) => { await friendsApi.removeFriend(id); fetchData(); };
-  const handleCancel = async (id) => { await friendsApi.removeFriend(id); fetchData(); };
+  const handleAccept = async (id) => {
+    await friendsApi.acceptRequest(id);
+    await fetchData(); // normalize after accepting
+  };
+  const handleDecline = async (id) => { await friendsApi.declineRequest(id); await fetchData(); };
+  const handleUnfriend = async (id) => { await friendsApi.removeFriend(id); await fetchData(); };
+  const handleCancel = async (id) => { await friendsApi.removeFriend(id); await fetchData(); };
 
   // Search functionality
   const handleSearch = async (e) => {
@@ -41,17 +63,16 @@ export default function Friends() {
     setSearching(true);
     try {
       const data = await usersApi.searchUsers(query);
-      const userIds = friends.map(f => f.requester.id === parseInt(localStorage.getItem("userId")) ? f.receiver.id : f.requester.id);
+      const friendIds = friends.map(f => f.friend.id);
       const pendingIds = pending.map(r => r.requester.id);
       const outgoingIds = outgoing.map(r => r.receiver.id);
 
-      // Mark each result
       const markedResults = data.map(u => ({
         ...u,
-        isFriend: userIds.includes(u.id),
+        isFriend: friendIds.includes(u.id),
         isPending: pendingIds.includes(u.id),
         isOutgoing: outgoingIds.includes(u.id),
-        disabled: u.id === parseInt(localStorage.getItem("userId")) || userIds.includes(u.id) || pendingIds.includes(u.id) || outgoingIds.includes(u.id)
+        disabled: u.id === userId || friendIds.includes(u.id) || pendingIds.includes(u.id) || outgoingIds.includes(u.id)
       }));
       setResults(markedResults);
     } catch (err) {
@@ -73,13 +94,13 @@ export default function Friends() {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-gray-900 flex justify-center items-center">
+    <div className="min-h-screen bg-gray-100/60 dark:bg-white/5 backdrop-blur-md flex justify-center items-center pt-24">
       <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-red-600"></div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-gray-900 pt-20 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-100/60 dark:bg-white/5 backdrop-blur-md pt-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-6">
 
         <h1 className="text-3xl font-bold text-white mb-4 flex items-center">
@@ -87,7 +108,7 @@ export default function Friends() {
         </h1>
 
         {/* Search Bar */}
-        <div className="bg-gray-800 rounded-lg shadow-xl p-6 mb-6">
+        <div className="bg-gray-800/80 dark:bg-gray-800/50 rounded-xl shadow-xl p-6 mb-6 backdrop-blur-sm">
           <h2 className="text-xl font-semibold text-white mb-4 flex items-center">
             <FaSearch className="mr-2 text-red-500" /> Search Users
           </h2>
@@ -122,8 +143,6 @@ export default function Friends() {
               </button>
             </div>
           ))}
-
-
           {results.length === 0 && !searching && <p className="text-gray-400">No users found</p>}
         </div>
 
@@ -161,34 +180,24 @@ export default function Friends() {
         </CardSection>
 
         {/* Friends List */}
-        {/* Friends List */}
-        <CardSection title="Friends List" icon={<FaUserFriends className="text-red-500 w-5 h-5 mr-2" />}>
-          {friends.length === 0 ? <p className="text-gray-400">No friends yet</p> :
-            friends.map(f => {
-              const userId = parseInt(localStorage.getItem("userId"), 10);
-
-              let friendUser;
-              if (f.requester.id === userId) {
-                friendUser = f.receiver;
-              } else if (f.receiver.id === userId) {
-                friendUser = f.requester;
-              } else {
-                // Fallback, should not happen
-                friendUser = f.receiver;
-              }
-
-              return (
-                <div key={f.id} className="flex justify-between items-center mb-2 p-3 bg-gray-800 rounded-lg">
-                  <Link to={`/profile/${friendUser.id}`} className="text-white hover:underline">
-                    {friendUser.name} (@{friendUser.username})
-                  </Link>
-                  <button onClick={() => handleUnfriend(f.id)} className="bg-red-600 px-3 py-1 rounded text-white hover:bg-red-500 transition flex items-center">
-                    <FaTimes className="mr-1" /> Unfriend
-                  </button>
-                </div>
-              );
-            })
-          }
+        <CardSection title="Friend List" icon={<FaUserFriends className="text-red-500 w-5 h-5 mr-2" />}>
+          {friends.length === 0 ? (
+            <p className="text-gray-400">No friends yet</p>
+          ) : (
+            friends.map(f => (
+              <div key={f.id} className="flex justify-between items-center mb-2 p-3 bg-gray-800 rounded-lg">
+                <Link to={`/profile/${f.friend.id}`} className="text-white hover:underline">
+                  {f.friend.name} (@{f.friend.username})
+                </Link>
+                <button
+                  onClick={() => handleUnfriend(f.id)}
+                  className="bg-red-600 px-3 py-1 rounded text-white hover:bg-red-500 transition flex items-center"
+                >
+                  <FaTimes className="mr-1" /> Unfriend
+                </button>
+              </div>
+            ))
+          )}
         </CardSection>
       </div>
     </div>
@@ -197,7 +206,7 @@ export default function Friends() {
 
 function CardSection({ title, icon, children }) {
   return (
-    <div className="bg-gray-800 rounded-lg shadow-xl p-6">
+    <div className="bg-gray-800/80 dark:bg-gray-800/50 rounded-xl shadow-xl p-6 backdrop-blur-sm">
       <h2 className="text-xl font-semibold text-white mb-4 flex items-center">{icon}{title}</h2>
       <div className="space-y-2">{children}</div>
     </div>

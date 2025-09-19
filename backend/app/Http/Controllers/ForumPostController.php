@@ -16,8 +16,28 @@ class ForumPostController extends Controller
 
     public function show(ForumPost $post)
     {
-        $post->load(['user', 'comments.user', 'comments.likes', 'likes']);
-        return response()->json($post);
+        $post->load(['user', 'comments.user', 'comments.likes']);
+        $userId = auth()->id();
+
+        return response()->json([
+            'id' => $post->id,
+            'title' => $post->title,
+            'content' => $post->content,
+            'created_at' => $post->created_at,
+            'user' => $post->user,
+            'likes_count' => $post->likes()->count(),
+            'user_has_liked' => $userId ? $post->likes()->where('user_id', $userId)->exists() : false,
+            'comments' => $post->comments->map(function ($comment) use ($userId) {
+                return [
+                    'id' => $comment->id,
+                    'content' => $comment->content,
+                    'user' => $comment->user,
+                    'likes_count' => $comment->likes()->count(),
+                    'user_has_liked' => $userId ? $comment->likes()->where('user_id', $userId)->exists() : false,
+                    'created_at' => $comment->created_at,
+                ];
+            }),
+        ]);
     }
 
     public function store(Request $request)
