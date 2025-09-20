@@ -32,6 +32,11 @@ import Contact from "./pages/Contact";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 
+// New dedicated pages
+import Recommended from "./pages/Recommended";
+import TopTrending from "./pages/TopTrending";
+import TopRated from "./pages/TopRated";
+
 // Placeholder pages
 function Placeholder({ title }) {
   return <div style={{ padding: 40, textAlign: 'center', color: '#888' }}><h1>{title} (Coming Soon)</h1></div>;
@@ -63,9 +68,9 @@ export default function App() {
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/discover" element={<Placeholder title="Discover" />} />
-          <Route path="/trending" element={<Placeholder title="Trending" />} />
-          <Route path="/top-rated" element={<Placeholder title="Top Rated" />} />
-          <Route path="/recommendations" element={<Placeholder title="Recommendations" />} />
+          <Route path="/trending" element={<TopTrending />} />
+          <Route path="/top-rated" element={<TopRated />} />
+          <Route path="/recommendations" element={<ProtectedRoute><Recommended /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
           <Route path="/forgot-password" element={ <PublicRoute> <ForgotPassword /></PublicRoute>}/>
 
