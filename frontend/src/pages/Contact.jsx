@@ -26,10 +26,10 @@ export default function Contact() {
     {
       name: "Md. Iftekhar Zawad",
       role: "Backend Developer & Database Architect",
-      email: "zawad@redpill.com",
-      github: "https://github.com/iftekharzawad",
-      linkedin: "https://linkedin.com/in/iftekhar-zawad",
-      twitter: "https://twitter.com/zawad_dev",
+      email: "md.iftekharzawad@gmail.com",
+      github: "https://github.com/plasma-gith",
+      linkedin: "https://www.linkedin.com/in/md-iftekhar-zawad-53b233286",
+      twitter: "https://x.com/iftekharzawad17",
       bio: "Expert backend developer focused on API development, database optimization, and system architecture. Ensuring RedPill's scalable and secure infrastructure.",
       skills: ["Laravel", "MySQL", "API Development", "System Architecture", "Database Design", "DevOps"]
     }
@@ -236,7 +236,7 @@ export default function Contact() {
 
             <div className="mt-8 flex justify-center space-x-4">
               <a
-                href="https://github.com/redpill-movie-platform"
+                href="https://github.com/RedPill-Team/RedPill"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors flex items-center space-x-2"

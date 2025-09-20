@@ -100,7 +100,7 @@ class UserFilmController extends Controller
 
     public function trending()
     {
-        $films = Film::orderBy('popularity', 'desc')->limit(10)->get();
+        $films = Film::orderBy('popularity', 'desc')->limit(50)->get();
         return response()->json($films);
     }
 
@@ -112,7 +112,7 @@ class UserFilmController extends Controller
         $films = \App\Models\Film::with('genres', 'people')
             ->withAvg('reviews', 'rating') // calculates average rating
             ->orderByDesc('reviews_avg_rating')
-            ->take(20) // limit to top 20
+            ->take(50) // limit to top 20
             ->get();
 
         return response()->json($films);

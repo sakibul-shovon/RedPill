@@ -98,7 +98,7 @@ function RowCarousel({ title, to, items = [], loading = false, onCardClick }) {
           className="no-scrollbar relative z-0 flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pr-2"
         >
           {loading
-            ? Array.from({ length: 10 }).map((_, i) => (
+            ? Array.from({ length: 20 }).map((_, i) => (
               <div key={i} className="min-w-[160px] max-w-[160px] snap-start"><SkeletonCard /></div>
             ))
             : items.map((m) => (
