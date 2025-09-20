@@ -77,4 +77,10 @@ class User extends Authenticatable
             ->withTimestamps()
             ->withPivot('status');
     }
+
+    // Verification relation (separate table)
+    public function verification()
+    {
+        return $this->hasOne(UserVerification::class, 'user_id');
+    }
 }

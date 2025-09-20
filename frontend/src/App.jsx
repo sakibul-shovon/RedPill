@@ -11,6 +11,7 @@ import Search from "./pages/Search";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
 import MovieDetails from "./pages/MovieDetails";
 import ReviewDetails from "./pages/ReviewDetails";
 import AIRecommendations from "./pages/AIRecommendations.jsx";
@@ -42,6 +43,14 @@ export default function App() {
           element={
             <PublicRoute>
               <Register />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/forgot-password"
+          element={
+            <PublicRoute>
+              <ForgotPassword />
             </PublicRoute>
           }
         />
