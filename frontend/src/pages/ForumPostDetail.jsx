@@ -161,10 +161,10 @@ const ForumPostDetail = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100/60 dark:bg-white/5 backdrop-blur-md pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-black backdrop-blur-md pt-24 pb-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto space-y-8">
         {/* Post Card */}
-        <div className="bg-white/90 dark:bg-gray-800/70 backdrop-blur-sm border border-gray-200/10 dark:border-white/10 rounded-2xl shadow-lg overflow-hidden">
+        <div className="bg-white dark:bg-white/5 backdrop-blur-sm border border-gray-200 dark:border-white/10 rounded-2xl shadow-lg overflow-hidden">
           <div className="p-6">
             {/* Author and Title */}
             <div className="flex justify-between items-start mb-4">
@@ -174,7 +174,7 @@ const ForumPostDetail = () => {
                     <input
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
-                      className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200"
+                      className="w-full border border-gray-300 dark:border-white/10 rounded-lg px-3 py-2 bg-white dark:bg-white/5 text-gray-900 dark:text-white"
                     />
                   ) : (
                     post.title
@@ -234,7 +234,7 @@ const ForumPostDetail = () => {
               <textarea
                 value={editContent}
                 onChange={(e) => setEditContent(e.target.value)}
-                className="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200"
+                className="w-full border border-gray-300 dark:border-white/10 rounded-lg p-3 bg-white dark:bg-white/5 text-gray-900 dark:text-white"
                 rows={5}
               />
             ) : (
@@ -250,7 +250,7 @@ const ForumPostDetail = () => {
                 disabled={loadingLike}
                 className={`flex items-center gap-1 px-3 py-1 rounded text-sm font-semibold transition ${postLiked
                   ? "bg-red-500 text-white"
-                  : "bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+                  : "bg-gray-200 dark:bg-white/5 text-gray-800 dark:text-gray-200"
                   }`}
               >
                 <FaHeart /> {likesCount} {likesCount === 1 ? "Like" : "Likes"}
@@ -260,12 +260,12 @@ const ForumPostDetail = () => {
         </div>
 
         {/* New Comment */}
-        <div className="bg-white/80 dark:bg-gray-800/50 backdrop-blur-sm border border-gray-200/10 dark:border-white/10 rounded-2xl p-4 shadow-md">
+        <div className="bg-white dark:bg-white/5 backdrop-blur-sm border border-gray-200 dark:border-white/10 rounded-2xl p-4 shadow-md">
           <textarea
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             placeholder="Add a comment..."
-            className="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-3 mb-2 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+            className="w-full border border-gray-300 dark:border-white/10 rounded-lg p-3 mb-2 bg-white dark:bg-white/5 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
             rows={3}
           />
           <button
@@ -283,7 +283,7 @@ const ForumPostDetail = () => {
             return (
               <div
                 key={comment.id}
-                className="flex flex-col p-3 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
+                className="flex flex-col p-3 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10"
               >
                 {/* Header */}
                 <div className="flex justify-between items-center mb-1">
@@ -324,7 +324,7 @@ const ForumPostDetail = () => {
                         prev.map((c) => (c.id === comment.id ? { ...c, content: e.target.value } : c))
                       )
                     }
-                    className="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-2 mb-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200"
+                    className="w-full border border-gray-300 dark:border-white/10 rounded-lg p-2 mb-2 bg-white dark:bg-white/5 text-gray-900 dark:text-white"
                     rows={3}
                   />
                 ) : (

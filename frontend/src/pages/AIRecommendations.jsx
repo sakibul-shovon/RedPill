@@ -43,31 +43,31 @@ export default function AIRecommendations() {
     <div className="pt-20 min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200">
       <div className="max-w-4xl mx-auto px-6 py-6">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold mb-2">AI Movie Recommendations</h1>
+          <h1 className="text-3xl font-bold mb-2">🎬 Samantha - Your Movie Recommender</h1>
           <p className="text-gray-600 dark:text-gray-400">
             Tell me what you want to watch and I'll find the perfect movies for you
           </p>
         </div>
 
-        <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-6 mb-6">
-          <label className="block text-sm font-medium mb-3">
-            What kind of movies are you looking for?
+        <div className="bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg p-6 mb-6">
+          <label className="block text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
+            What kind of movies are you looking for? (Ask Samantha!)
           </label>
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Example: I want something funny and light-hearted... / আজ রাতে কিছু মজার মুভি দেখতে চাই..."
-            className="w-full h-24 px-4 py-3 border rounded-lg resize-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Ask Samantha: I want something funny and light-hearted... / আজ রাতে কিছু মজার মুভি দেখতে চাই..."
+            className="w-full h-24 px-4 py-3 border border-gray-300 dark:border-white/10 bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:outline-none"
           />
           
           <div className="flex justify-between items-center mt-4">
-            <span className="text-xs text-gray-500">✨ Supports Bengali and English</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">✨ Samantha supports Bengali and English</span>
             <button
               onClick={handleGetRecommendations}
               disabled={loading || !prompt.trim()}
-              className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white rounded-lg"
+              className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white rounded-lg transition-colors"
             >
-              {loading ? "Finding movies..." : "Get Recommendations"}
+              {loading ? "Samantha is thinking..." : "Ask Samantha"}
             </button>
           </div>
         </div>
@@ -85,7 +85,7 @@ export default function AIRecommendations() {
                 key={movie.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden"
+                className="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg shadow-lg overflow-hidden"
               >
                 <div className="md:flex">
                   {/* Movie Poster */}
@@ -109,7 +109,7 @@ export default function AIRecommendations() {
                       <div className="flex items-center gap-2">
                         <span className="text-yellow-500">★ {Number(movie.rating || movie.vote_average || 0).toFixed(1)}</span>
                         {movie.ai_match_percentage && (
-                          <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
+                          <span className="bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 text-xs px-2 py-1 rounded-full">
                             {movie.ai_match_percentage}% Match
                           </span>
                         )}

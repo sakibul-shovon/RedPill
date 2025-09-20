@@ -56,14 +56,14 @@ const ForumFeed = () => {
   const handlePrevPage = () => { if (currentPage > 1) setCurrentPage(currentPage - 1); };
 
   if (loading) return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh]">
+    <div className={`flex flex-col items-center justify-center min-h-screen pt-24 transition-colors duration-300 ${theme === 'dark' ? 'bg-black' : 'bg-gray-50'}`}>
       <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-400 mb-4"></div>
       <p className="text-gray-500 dark:text-gray-400 text-center">Loading posts...</p>
     </div>
   );
 
   return (
-    <div className={`min-h-screen pt-24 transition-colors duration-300 ${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen pt-24 transition-colors duration-300 ${theme === 'dark' ? 'bg-black' : 'bg-gray-50'}`}>
       <div className="max-w-4xl mx-auto px-4">
 
         {/* Create Post Box */}
@@ -71,7 +71,7 @@ const ForumFeed = () => {
           !showPostForm ? (
             <div
               className={`w-full p-6 rounded-2xl border mb-6 backdrop-blur-md flex items-center gap-3 hover:scale-[1.01] transition-transform
-                ${theme === 'dark' ? 'bg-gray-800/70 border-gray-700 text-gray-100 hover:bg-gray-700/70' : 'bg-white/90 border-gray-200 text-gray-900 hover:bg-gray-100'}`}
+                ${theme === 'dark' ? 'bg-white/5 border-white/10 text-white hover:bg-white/10' : 'bg-white/90 border-gray-200 text-gray-900 hover:bg-gray-100'}`}
               style={{ minHeight: '112px' }}
               onClick={() => setShowPostForm(true)}
             >
@@ -80,14 +80,14 @@ const ForumFeed = () => {
             </div>
           ) : (
             <div className={`w-full p-6 rounded-2xl border mb-6 backdrop-blur-md
-              ${theme === 'dark' ? 'bg-gray-800/80 border-gray-700 text-gray-100' : 'bg-white/90 border-gray-200 text-gray-900'}`}
+              ${theme === 'dark' ? 'bg-white/5 border-white/10 text-white' : 'bg-white/90 border-gray-200 text-gray-900'}`}
             >
               <PostForm onSubmit={addPost} onCancel={() => setShowPostForm(false)} />
             </div>
           )
         ) : (
           <div className={`w-full p-6 rounded-2xl border mb-6 backdrop-blur-md text-center
-            ${theme === 'dark' ? 'bg-gray-800/80 border-gray-700 text-gray-200' : 'bg-white/90 border-gray-200 text-gray-900'}`}
+            ${theme === 'dark' ? 'bg-white/5 border-white/10 text-gray-200' : 'bg-white/90 border-gray-200 text-gray-900'}`}
           >
             <p className="mb-3">Want to share your thoughts? Please log in to create a post.</p>
             <Link className="inline-block px-6 py-3 bg-red-500 text-gray-900 font-medium rounded-xl hover:bg-red-600 transition" to="/login">Sign In</Link>
@@ -98,7 +98,7 @@ const ForumFeed = () => {
         <div className="space-y-4">
           {paginatedPosts.length === 0 ? (
             <div className={`text-center p-6 rounded-xl border
-              ${theme === 'dark' ? 'bg-gray-800/80 border-gray-700 text-gray-400' : 'bg-white/90 border-gray-200 text-gray-500'}`}
+              ${theme === 'dark' ? 'bg-white/5 border-white/10 text-gray-400' : 'bg-white/90 border-gray-200 text-gray-500'}`}
             >
               No posts found. {search ? "Try a different search." : "Be the first to post!"}
             </div>

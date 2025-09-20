@@ -22,7 +22,7 @@ const PostForm = ({ post, onSubmit, onCancel }) => {
     <form
       onSubmit={handleSubmit}
       className={`w-full h-full flex flex-col justify-between transition-colors duration-300
-        ${theme === 'dark' ? 'bg-gray-800/80 text-white' : 'bg-white/90 text-gray-900'}`}
+        ${theme === 'dark' ? 'bg-white/5 text-white' : 'bg-white/90 text-gray-900'}`}
     >
       {/* Inputs */}
       <div className="flex-1 flex flex-col gap-4">
@@ -34,7 +34,7 @@ const PostForm = ({ post, onSubmit, onCancel }) => {
           required
           className={`w-full rounded-none border-b px-4 py-2 text-base transition focus:outline-none focus:ring-2
             ${theme === 'dark'
-              ? 'border-gray-700 bg-gray-800 text-white placeholder-gray-400 focus:ring-gray-500'
+              ? 'border-white/10 bg-white/5 text-white placeholder-gray-400 focus:ring-gray-500'
               : 'border-gray-300 bg-white text-gray-900 placeholder-gray-500 focus:ring-gray-400'
             }`}
         />
@@ -47,7 +47,7 @@ const PostForm = ({ post, onSubmit, onCancel }) => {
           required
           className={`w-full flex-1 resize-none rounded-none border-b px-4 py-2 text-base transition focus:outline-none focus:ring-2
             ${theme === 'dark'
-              ? 'border-gray-700 bg-gray-800 text-white placeholder-gray-400 focus:ring-gray-500'
+              ? 'border-white/10 bg-white/5 text-white placeholder-gray-400 focus:ring-gray-500'
               : 'border-gray-300 bg-white text-gray-900 placeholder-gray-500 focus:ring-gray-400'
             }`}
         ></textarea>
@@ -61,7 +61,7 @@ const PostForm = ({ post, onSubmit, onCancel }) => {
             onClick={onCancel}
             className={`px-4 py-2 rounded-lg font-semibold transition
               ${theme === 'dark'
-                ? 'bg-gray-700 hover:bg-red-600 text-gray-200'
+                ? 'bg-white/10 hover:bg-red-600 text-gray-200'
                 : 'bg-gray-100 hover:bg-red-500 text-gray-700'
               }`}
           >
@@ -72,7 +72,7 @@ const PostForm = ({ post, onSubmit, onCancel }) => {
           type="submit"
           className={`px-4 py-2 rounded-lg font-bold transition
             ${theme === 'dark'
-              ? 'bg-gray-600 hover:bg-red-600 text-white'
+              ? 'bg-white/10 hover:bg-red-600 text-white'
               : 'bg-gray-300 hover:bg-red-500 text-gray-900'
             }`}
         >

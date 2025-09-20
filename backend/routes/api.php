@@ -20,7 +20,7 @@ use App\Http\Controllers\ForumCommentController;
 use App\Http\Controllers\ForumPostController;
 
 use App\Http\Controllers\AIRecommendationController;
-=======use App\Http\Controllers\FriendActivityController;
+use App\Http\Controllers\FriendActivityController;
 
 
 /*

@@ -122,14 +122,14 @@ const ReviewDetails = () => {
     new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
   if (loading) return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex justify-center items-center pt-24">
+    <div className="min-h-screen bg-gray-50 dark:bg-black flex justify-center items-center pt-24">
       <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-red-600"></div>
     </div>
   );
 
 
-  if (error) return <div className="min-h-screen flex flex-col items-center justify-center text-red-400">{error}</div>;
-  if (!review) return <div className="min-h-screen flex items-center justify-center">No review found</div>;
+  if (error) return <div className="min-h-screen bg-gray-50 dark:bg-black flex flex-col items-center justify-center text-red-400 pt-24">{error}</div>;
+  if (!review) return <div className="min-h-screen bg-gray-50 dark:bg-black flex items-center justify-center text-gray-900 dark:text-white pt-24">No review found</div>;
 
   const isAuthor = currentUser?.id === review.user?.id;
 
