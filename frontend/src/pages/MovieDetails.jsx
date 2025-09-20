@@ -540,9 +540,9 @@ export default function MovieDetail() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-white/0 dark:from-black/10 via-black/50 to-black/85" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-[260px,1fr] gap-6">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-[260px,1fr] gap-6 pt-24">
           {/* Poster */}
-          <div className="md:sticky md:top-24 self-start">
+          <div className="md:sticky md:top-24 self-start" >
             <div className="rounded-2xl overflow-hidden border border-gray-200/5 dark:border-white/10 shadow-xl bg-gray-100/6 dark:bg-white/5">
               <img
                 src={img.poster(hero.poster_path)}
@@ -587,7 +587,7 @@ export default function MovieDetail() {
           </div>
 
           {/* Meta */}
-          <div className="pb-6">
+          <div className="pb-6" >
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <Pill>Top pick</Pill>
             </div>
@@ -607,16 +607,16 @@ export default function MovieDetail() {
 
             {/* rating + actions */}
               <div className="mt-4 flex flex-wrap items-center gap-6">
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   <div className="h-10 w-10 rounded-md bg-yellow-400 text-black font-black text-lg flex items-center justify-center">{ratingOf(hero)}</div>
                   <div className="text-sm text-gray-700 dark:text-gray-300">User rating</div>
-                </div>
+                </div> */}
 
                 {/* RatingWidget: disabled when user is not logged in */}
-                <div>
+                {/* <div>
                   <RatingWidget onSubmit={handleRate} disabled={!isLoggedIn()} />
                   {!isLoggedIn() && <div className="text-xs text-gray-500 mt-1">Please <Link to="/login" className="text-blue-600 dark:text-blue-400 underline">sign in</Link> to rate.</div>}
-                </div>
+                </div> */}
 
                 {/* Quiz Button */}
                 <div className="flex flex-col items-start">
