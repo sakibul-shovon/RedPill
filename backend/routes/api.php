@@ -1,12 +1,11 @@
 <?php
 
-
-Route::middleware('auth:api')->get('/watched', [App\Http\Controllers\UserFilmController::class, 'getWatched']);
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\SendOtpController;
+use App\Http\Controllers\PasswordResetController;
 use Laravel\Passport\Passport;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\UserFilmController;
@@ -19,7 +18,10 @@ use App\Http\Controllers\FriendshipController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ForumCommentController;
 use App\Http\Controllers\ForumPostController;
+
 use App\Http\Controllers\AIRecommendationController;
+=======use App\Http\Controllers\FriendActivityController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -34,6 +36,10 @@ Passport::refreshTokensExpireIn(now()->addDays(30));
 // Auth routes
 Route::post('/register', [AuthController::class, 'register'])->name('auth.register');
 Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+// OTP send endpoint (used by frontend ForgotPassword)
+Route::post('/send-otp', [SendOtpController::class, 'send'])->name('verification.sendOtp');
+// Password reset via email (used by frontend ForgotPassword)
+Route::post('/password/reset-with-email', [PasswordResetController::class, 'resetWithEmail'])->name('password.resetWithEmail');
 
 Route::middleware('auth:api')->get('/user', function (Request $request) {
     return $request->user();
@@ -43,6 +49,14 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 Route::middleware('auth:api')->prefix('users')->group(function () {
     Route::get('/search', [UserController::class, 'search'])->name('users.search');
     Route::get('/profile', [UserController::class, 'profile'])->name('user.profile');
+});
+
+Route::middleware('auth:api')->get('/users/{id}/profile', [UserController::class, 'visitProfile']);
+
+Route::middleware('auth:api')->group(function () {
+    Route::get('/users/{id}/forum-posts', [UserController::class, 'profileForumPosts']);
+    Route::get('/users/{id}/watchlist', [UserController::class, 'profileWatchlist']);
+    Route::get('/users/{id}/watched', [UserController::class, 'profileWatched']);
 });
 
 // Test route
@@ -125,7 +139,7 @@ Route::middleware('auth:api')->group(function () {
     Route::delete('/forum/comments/{comment}/like', [ForumCommentController::class, 'unlike']);
 });
 
-
+Route::middleware('auth:api')->get('/watched', [App\Http\Controllers\UserFilmController::class, 'getWatched']);
 
 // Publicly accessible reviews + comments
 Route::get('/reviews/recent', [ReviewController::class, 'recent'])->name('reviews.recent'); // Specific first
@@ -133,7 +147,7 @@ Route::get('/reviews/{review}/comments', [CommentController::class, 'index'])->n
 Route::get('/reviews/{review}', [ReviewController::class, 'show'])->name('reviews.show'); // Generic after
 
 Route::get('/films/{film}/reviews', [ReviewController::class, 'index'])->name('reviews.index');
-Route::get('/users/{user}/reviews', [ReviewController::class, 'userReviews'])->name('reviews.user');
+Route::get('/users/{id}/reviews', [ReviewController::class, 'userReviews'])->name('reviews.user');
 
 Route::get('/genres', [GenreController::class, 'index']);
 
@@ -141,8 +155,14 @@ Route::get('/genres', [GenreController::class, 'index']);
 Route::get('/search', [\App\Http\Controllers\SearchController::class, 'search'])->name('search');
 Route::get('/search/history', [\App\Http\Controllers\SearchController::class, 'history'])->name('search.history');
 
+
 // AI Recommendation routes (authenticated users only)
 Route::middleware('auth:api')->group(function () {
     Route::post('/ai-recommendations', [AIRecommendationController::class, 'generate'])->name('ai.recommendations');
 });
+
+
+Route::middleware('auth:api')->get('/watched', [App\Http\Controllers\UserFilmController::class, 'getWatched']);
+
+Route::middleware('auth:api')->get('/friends/activities', [FriendActivityController::class, 'index']);
 

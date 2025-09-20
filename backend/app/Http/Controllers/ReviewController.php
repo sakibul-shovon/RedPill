@@ -96,15 +96,21 @@ class ReviewController extends Controller
     }
 
     // Get all reviews by a user
+    // Get all reviews by a user (paginated)
+    // ReviewController.php
     public function userReviews($userId)
     {
         $reviews = Review::with('film')
             ->where('user_id', $userId)
             ->latest()
-            ->get();
+            ->paginate(10); // paginate for frontend
 
-        return response()->json($reviews);
+        return response()->json([
+            'reviews' => $reviews, // wrap it in `reviews` key
+        ]);
     }
+
+
 
     // Recent reviews
     public function recent()
@@ -117,4 +123,3 @@ class ReviewController extends Controller
         return response()->json($reviews);
     }
 }
-

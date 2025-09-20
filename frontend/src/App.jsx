@@ -11,12 +11,14 @@ import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
 import MovieDetails from "./pages/MovieDetails";
 import ReviewDetails from "./pages/ReviewDetails";
 import AIRecommendations from "./pages/AIRecommendations.jsx";
 import Watchlist from "./pages/Watchlist.jsx";
 import UserProfile from "./pages/UserProfile";
 import Friends from "./pages/Friends";
+import FriendActivityFeed from "./pages/FriendActivityFeed";
 
 // Forum pages
 import ForumFeed from "./pages/ForumFeed";
@@ -38,6 +40,7 @@ export default function App() {
       <Router>
         <NavbarVisibility />
         <Routes>
+
           <Route path="/" element={<Landing />} />
           <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
@@ -57,6 +60,19 @@ export default function App() {
           <Route path="/top-rated" element={<Placeholder title="Top Rated" />} />
           <Route path="/recommendations" element={<Placeholder title="Recommendations" />} />
           <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+          <Route path="/forgot-password" element={ <PublicRoute> <ForgotPassword /></PublicRoute>}/>
+
+          <Route path="/profile/:id" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+
+          <Route
+            path="/friends/activity"
+            element={
+              <ProtectedRoute>
+                <FriendActivityFeed />
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="/friends" element={<ProtectedRoute><Friends /></ProtectedRoute>} />
 
           {/* ✅ Forum routes */}

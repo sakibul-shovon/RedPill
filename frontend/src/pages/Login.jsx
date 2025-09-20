@@ -175,6 +175,7 @@ export default function Login() {
               )}
             </motion.button>
 
+
             {/* Additional options */}
             <div className="flex items-center justify-between text-sm">
               <button
@@ -182,6 +183,11 @@ export default function Login() {
                 onClick={() => navigate("/forgot-password")}
                 className="text-gray-400 hover:text-white transition-colors"
               >
+
+            {/* secondary actions */}
+            <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300">
+              <button type="button" className="hover:underline" onClick={() => navigate("/forgot-password") }>
+
                 Forgot password?
               </button>
               <button

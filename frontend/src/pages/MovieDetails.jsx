@@ -338,7 +338,6 @@ export default function MovieDetail() {
       const checkMovieStatus = async () => {
         try {
           const response = await getWatchlist();
-          console.log("Watchlist data for MovieDetails:", response.data);
           
           // Process the data to get the correct structure
           let processedData = [];
@@ -350,11 +349,8 @@ export default function MovieDetail() {
             processedData = response.data.watchlist;
           }
           
-          console.log("Processed watchlist data:", processedData);
-          
           // Check if this movie is in the watchlist or watched
           const movieData = processedData.find(item => item.id.toString() === id.toString());
-          console.log("Movie data found:", movieData);
           
           if (movieData) {
             // Check for pivot data structure
@@ -369,8 +365,7 @@ export default function MovieDetail() {
             setIsInWatchlist(false);
             setIsWatched(false);
           }
-          
-          console.log("Watchlist status:", { isInWatchlist: movieData?.pivot?.watchlist, isWatched: movieData?.pivot?.watched });
+
         } catch (err) {
           console.error("Error checking watchlist status:", err);
         }
@@ -421,11 +416,9 @@ export default function MovieDetail() {
     }
 
     setWatchlistError(null);
-    console.log("handleWatched called, current status:", { isWatched, isInWatchlist, id });
 
     try {
       if (isWatched) {
-        console.log("Marking as unwatched with ID:", id, typeof id);
         // Check if id is valid
         if (!id) {
           console.error("Invalid movie ID for markAsUnwatched:", id);
@@ -433,10 +426,8 @@ export default function MovieDetail() {
           return;
         }
         const response = await markAsUnwatched(id);
-        console.log("Unwatched response:", response);
         setIsWatched(false);
       } else {
-        console.log("Marking as watched with ID:", id, typeof id);
         // Check if id is valid
         if (!id) {
           console.error("Invalid movie ID for markAsWatched:", id);
@@ -444,12 +435,10 @@ export default function MovieDetail() {
           return;
         }
         const response = await markAsWatched(id);
-        console.log("Watched response:", response);
         setIsWatched(true);
         
         // If the movie is in watchlist, remove it (based on your API logic)
         if (isInWatchlist) {
-          console.log("Movie is in watchlist, removing it");
           await removeFromWatchlist(id);
           setIsInWatchlist(false);
         }
@@ -551,9 +540,9 @@ export default function MovieDetail() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-white/0 dark:from-black/10 via-black/50 to-black/85" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-[260px,1fr] gap-6">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-[260px,1fr] gap-6 pt-24">
           {/* Poster */}
-          <div className="md:sticky md:top-24 self-start">
+          <div className="md:sticky md:top-24 self-start" >
             <div className="rounded-2xl overflow-hidden border border-gray-200/5 dark:border-white/10 shadow-xl bg-gray-100/6 dark:bg-white/5">
               <img
                 src={img.poster(hero.poster_path)}
@@ -598,7 +587,7 @@ export default function MovieDetail() {
           </div>
 
           {/* Meta */}
-          <div className="pb-6">
+          <div className="pb-6" >
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <Pill>Top pick</Pill>
             </div>
@@ -618,16 +607,16 @@ export default function MovieDetail() {
 
             {/* rating + actions */}
               <div className="mt-4 flex flex-wrap items-center gap-6">
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   <div className="h-10 w-10 rounded-md bg-yellow-400 text-black font-black text-lg flex items-center justify-center">{ratingOf(hero)}</div>
                   <div className="text-sm text-gray-700 dark:text-gray-300">User rating</div>
-                </div>
+                </div> */}
 
                 {/* RatingWidget: disabled when user is not logged in */}
-                <div>
+                {/* <div>
                   <RatingWidget onSubmit={handleRate} disabled={!isLoggedIn()} />
                   {!isLoggedIn() && <div className="text-xs text-gray-500 mt-1">Please <Link to="/login" className="text-blue-600 dark:text-blue-400 underline">sign in</Link> to rate.</div>}
-                </div>
+                </div> */}
 
                 {/* Quiz Button */}
                 <div className="flex flex-col items-start">
