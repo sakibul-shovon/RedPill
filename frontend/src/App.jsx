@@ -51,52 +51,54 @@ export default function App() {
     <AuthProvider>
       <Router>
         <NavbarVisibility />
-        <Routes>
+        <main className="flex-1">
+          <Routes>
 
-          <Route path="/" element={<Landing />} />
-          <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
-          <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
-          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
-          <Route path="/movies/:id" element={<MovieDetails />} />
-          <Route path="/search" element={<Search />} />
-          <Route path="/reviews/:id" element={<ReviewDetails />} />
-          <Route path="/watchlist" element={<Watchlist />} />
-          <Route path="/ai" element={<AIRecommendations />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/discover" element={<Placeholder title="Discover" />} />
-          <Route path="/trending" element={<TopTrending />} />
-          <Route path="/top-rated" element={<TopRated />} />
-          <Route path="/recommendations" element={<ProtectedRoute><Recommended /></ProtectedRoute>} />
-          <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
-          <Route path="/forgot-password" element={ <PublicRoute> <ForgotPassword /></PublicRoute>}/>
+            <Route path="/" element={<Landing />} />
+            <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+            <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+            <Route path="/movies/:id" element={<MovieDetails />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/reviews/:id" element={<ReviewDetails />} />
+            <Route path="/watchlist" element={<Watchlist />} />
+            <Route path="/ai" element={<AIRecommendations />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/discover" element={<Placeholder title="Discover" />} />
+            <Route path="/trending" element={<TopTrending />} />
+            <Route path="/top-rated" element={<TopRated />} />
+            <Route path="/recommendations" element={<ProtectedRoute><Recommended /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+            <Route path="/forgot-password" element={ <PublicRoute> <ForgotPassword /></PublicRoute>}/>
 
-          <Route path="/profile/:id" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+            <Route path="/profile/:id" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
 
-          <Route
-            path="/friends/activity"
-            element={
-              <ProtectedRoute>
-                <FriendActivityFeed />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/friends/activity"
+              element={
+                <ProtectedRoute>
+                  <FriendActivityFeed />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route path="/friends" element={<ProtectedRoute><Friends /></ProtectedRoute>} />
+            <Route path="/friends" element={<ProtectedRoute><Friends /></ProtectedRoute>} />
 
-          {/* ✅ Forum routes */}
-          <Route path="/forum" element={<ProtectedRoute><ForumFeed /></ProtectedRoute>} />
-          <Route path="/forum/create" element={<ProtectedRoute><ForumPostCreateEdit /></ProtectedRoute>} />
-          <Route path="/forum/edit/:postId" element={<ProtectedRoute><ForumPostCreateEdit /></ProtectedRoute>} />
-          <Route path="/forum/:postId" element={<ProtectedRoute><ForumPostDetail /></ProtectedRoute>} />
+            {/* ✅ Forum routes */}
+            <Route path="/forum" element={<ProtectedRoute><ForumFeed /></ProtectedRoute>} />
+            <Route path="/forum/create" element={<ProtectedRoute><ForumPostCreateEdit /></ProtectedRoute>} />
+            <Route path="/forum/edit/:postId" element={<ProtectedRoute><ForumPostCreateEdit /></ProtectedRoute>} />
+            <Route path="/forum/:postId" element={<ProtectedRoute><ForumPostDetail /></ProtectedRoute>} />
 
-          {/* Redirects */}
-          <Route path="/AI Recommendation" element={<Navigate to="/ai" replace />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            {/* Redirects */}
+            <Route path="/AI Recommendation" element={<Navigate to="/ai" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
         <FooterVisibility />
         <GlobalChatbotVisibility />
       </Router>

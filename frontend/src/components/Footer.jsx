@@ -20,7 +20,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="bg-gray-900 dark:bg-black border-t border-gray-800 dark:border-gray-700 mt-16">
+    <footer className="bg-gray-100 dark:bg-black border-t border-gray-300 dark:border-gray-800 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Brand Section */}
@@ -30,11 +30,11 @@ export default function Footer() {
                 RedPill
               </span>
             </Link>
-            <p className="text-gray-400 text-sm max-w-md">
+            <p className="text-gray-600 dark:text-gray-400 text-sm max-w-md">
               Discover, review, and discuss movies with fellow film enthusiasts. 
               Get AI-powered recommendations and analyze movie personalities in our community.
             </p>
-            <div className="flex items-center mt-4 text-gray-400 text-sm">
+            <div className="flex items-center mt-4 text-gray-600 dark:text-gray-400 text-sm">
               <span>Made with</span>
               <FaHeart className="text-red-500 mx-1" />
               <span>by movie lovers</span>
@@ -43,10 +43,10 @@ export default function Footer() {
             {/* Game of Thrones Quote */}
             {gotQuote && (
               <div className="mt-6 text-left">
-                <div className="italic text-base text-gray-300">
+                <div className="italic text-base text-gray-700 dark:text-gray-300">
                   <span>❝{gotQuote.sentence}❞</span>
                   {gotQuote.character && (
-                    <span className="block mt-2 text-sm text-gray-500">— {gotQuote.character.name}</span>
+                    <span className="block mt-2 text-sm text-gray-500 dark:text-gray-500">— {gotQuote.character.name}</span>
                   )}
                 </div>
               </div>
@@ -55,12 +55,12 @@ export default function Footer() {
 
           {/* Legal & Info */}
           <div>
-            <h3 className="text-white font-semibold mb-4">Information</h3>
+            <h3 className="text-gray-900 dark:text-white font-semibold mb-4">Information</h3>
             <ul className="space-y-2">
               <li>
                 <Link 
                   to="/about" 
-                  className="text-gray-400 hover:text-white transition-colors text-sm"
+                  className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors text-sm"
                 >
                   About Us
                 </Link>
@@ -68,7 +68,7 @@ export default function Footer() {
               <li>
                 <Link 
                   to="/contact" 
-                  className="text-gray-400 hover:text-white transition-colors text-sm"
+                  className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors text-sm"
                 >
                   Contact
                 </Link>
@@ -76,7 +76,7 @@ export default function Footer() {
               <li>
                 <Link 
                   to="/terms" 
-                  className="text-gray-400 hover:text-white transition-colors text-sm"
+                  className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors text-sm"
                 >
                   Terms of Service
                 </Link>
@@ -84,7 +84,7 @@ export default function Footer() {
               <li>
                 <Link 
                   to="/privacy" 
-                  className="text-gray-400 hover:text-white transition-colors text-sm"
+                  className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors text-sm"
                 >
                   Privacy Policy
                 </Link>
@@ -94,18 +94,18 @@ export default function Footer() {
         </div>
 
         {/* Divider */}
-        <div className="border-t border-gray-800 dark:border-gray-700 mt-8 pt-8">
+        <div className="border-t border-gray-300 dark:border-gray-800 mt-8 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
-            <p className="text-gray-400 text-sm">
+            <p className="text-gray-600 dark:text-gray-400 text-sm">
               © {currentYear} RedPill. All rights reserved.
             </p>
             <div className="flex items-center space-x-4 mt-4 md:mt-0">
-              <span className="text-gray-400 text-sm">Follow us:</span>
+              <span className="text-gray-600 dark:text-gray-400 text-sm">Follow us:</span>
               <a 
                 href="https://github.com/RedPill-Team" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="text-gray-400 hover:text-white transition-colors"
+                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
               >
                 <FaGithub className="w-5 h-5" />
               </a>

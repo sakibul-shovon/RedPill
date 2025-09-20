@@ -63,7 +63,7 @@ const ForumFeed = () => {
   );
 
   return (
-    <div className={`min-h-screen pt-24 transition-colors duration-300 ${theme === 'dark' ? 'bg-black' : 'bg-gray-50'}`}>
+    <div className={`min-h-screen pt-24 pb-16 transition-colors duration-300 ${theme === 'dark' ? 'bg-black' : 'bg-gray-50'}`}>
       <div className="max-w-4xl mx-auto px-4">
 
         {/* Create Post Box */}
