@@ -23,7 +23,7 @@ const Navbar = () => {
   const NavLinks = () => (
     <>
       <Link to="/" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Home</Link>
-      <Link to="/ai" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Ai</Link>
+      <Link to="/ai" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>AI</Link>
       {logged && user && (
         <>
           <Link to="/forum" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Forum</Link>
