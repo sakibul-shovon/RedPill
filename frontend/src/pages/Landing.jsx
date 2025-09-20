@@ -8,10 +8,12 @@ import { getRecentReviews } from '../api/reviews';
 
 const img = {
   poster: (path) =>
-    path ? `https://image.tmdb.org/t/p/w500${path}` : "https://via.placeholder.com/300x450?text=No+Image",
+    path = `https://image.tmdb.org/t/p/w500${path}` ,
+
   backdrop: (path) =>
-    path ? `https://image.tmdb.org/t/p/original${path}` : "https://via.placeholder.com/300x450?text=No+Image",
+    path = `https://image.tmdb.org/t/p/original${path}` 
 };
+
 
 const ratingOf = (m) => {
   const r = m?.rating ?? m?.vote_average;
