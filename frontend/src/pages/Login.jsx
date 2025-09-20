@@ -36,7 +36,7 @@ export default function Login() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white text-gray-900 dark:bg-black dark:text-gray-100">
+  <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white text-gray-900 dark:bg-black dark:text-gray-100 px-2 xs:px-4">
       {/* Animated background blobs (adapt to theme) */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-red-500/30 dark:bg-red-700/30 blur-3xl animate-float-slow" />
@@ -52,7 +52,7 @@ export default function Login() {
         transition={{ duration: 0.5, ease: "easeOut" }}
         className="w-full max-w-md"
       >
-        <div className="relative rounded-2xl border border-gray-200/8 dark:border-white/10 bg-gray-50/60 dark:bg-black/60 backdrop-blur-xl shadow-2xl p-8">
+        <div className="relative rounded-2xl border border-gray-200/8 dark:border-white/10 bg-gray-50/60 dark:bg-black/60 backdrop-blur-xl shadow-2xl p-4 xs:p-6 sm:p-8">
           {/* Branding */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -63,9 +63,8 @@ export default function Login() {
             <div className="mx-auto mb-3 h-12 w-12 grid place-items-center rounded-xl bg-transparent shadow-lg">
               <img src="/logo.png" alt="Logo" className="h-12 w-12 object-contain" />
             </div>
-
-            <h1 className="text-3xl font-extrabold tracking-tight">RedPill</h1>
-            <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Sign in to explore the world of movies 🎬</p>
+            <h1 className="text-2xl xs:text-3xl font-extrabold tracking-tight">RedPill</h1>
+            <p className="mt-1 text-xs xs:text-sm text-gray-600 dark:text-gray-300">Sign in to explore the world of movies 🎬</p>
           </motion.div>
 
           {/* Error banner */}
@@ -87,7 +86,7 @@ export default function Login() {
           </AnimatePresence>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4 xs:space-y-5">
             {/* login */}
             <div className="relative">
               <input
@@ -97,7 +96,7 @@ export default function Login() {
                 value={formData.login}
                 onChange={handleChange}
                 required
-                className="peer w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-4 py-3 text-gray-900 dark:text-gray-100 placeholder-transparent outline-none transition focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40"
+                className="peer w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-3 xs:px-4 py-3 text-gray-900 dark:text-gray-100 placeholder-transparent outline-none transition focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40 text-sm xs:text-base"
                 placeholder="Email or Username"
                 autoComplete="username"
               />
@@ -118,7 +117,7 @@ export default function Login() {
                 value={formData.password}
                 onChange={handleChange}
                 required
-                className="peer w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-4 py-3 pr-11 text-gray-900 dark:text-gray-100 placeholder-transparent outline-none transition focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40"
+                className="peer w-full rounded-lg border border-gray-200/10 bg-white/5 dark:bg-black/50 px-3 xs:px-4 py-3 pr-11 text-gray-900 dark:text-gray-100 placeholder-transparent outline-none transition focus:border-red-500/60 focus:bg-white/10 dark:focus:bg-black/40 text-sm xs:text-base"
                 placeholder="Password"
                 autoComplete="current-password"
               />
@@ -153,7 +152,7 @@ export default function Login() {
               disabled={loading}
               whileHover={{ scale: loading ? 1 : 1.01 }}
               whileTap={{ scale: loading ? 1 : 0.99 }}
-              className="group relative w-full overflow-hidden rounded-lg bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700 py-3 font-semibold text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-red-400 disabled:opacity-70"
+              className="group relative w-full overflow-hidden rounded-lg bg-red-600 hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700 py-3 font-semibold text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-red-400 disabled:opacity-70 text-sm xs:text-base"
             >
               <span className="relative z-10 flex items-center justify-center gap-2">
                 {loading && (
@@ -180,7 +179,7 @@ export default function Login() {
         </div>
 
         {/* Fine print */}
-        <p className="mt-6 text-center text-xs text-gray-500 dark:text-gray-400">
+        <p className="mt-6 text-center text-xs text-gray-500 dark:text-gray-400 px-2">
           By signing in you agree to our Terms & Privacy Policy.
         </p>
       </motion.div>

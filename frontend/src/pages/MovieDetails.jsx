@@ -4,12 +4,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 import api from "../api/api";
 import { getFilm, getFilmReviews } from "../api/films";
-import { addToWatchlist, removeFromWatchlist } from "../api/watchlist";
+import { addToWatchlist, removeFromWatchlist, getWatchlist, markAsWatched, markAsUnwatched } from "../api/watchlist";
 import { isLoggedIn } from "../utils/auth"; // <- login check
 import TypewriterEffect from "../components/TypewriterEffect";
 import { ReviewCard } from "../components/ReviewCard";
 import ReviewForm from "../components/ReviewForm";
 import { ReviewDialog } from "../components/ReviewDialog";
+import { generateQuiz, saveQuizScore, getQuizScore } from "../services/quiz";
+import QuizModal from "../components/QuizModal";
 
 // ---------------------------------------------------------------------------
 // Image helpers (TMDB)
@@ -185,6 +187,12 @@ export default function MovieDetail() {
   const [loading, setLoading] = useState(true);
   const [aiSummary, setAiSummary] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
+  
+  // Quiz related state
+  const [isQuizOpen, setQuizOpen] = useState(false);
+  const [quizQuestions, setQuizQuestions] = useState([]);
+  const [quizLoading, setQuizLoading] = useState(false);
+  const [previousScore, setPreviousScore] = useState(null);
 
   // trailer modal state
   const [isTrailerOpen, setTrailerOpen] = useState(false);
@@ -239,6 +247,39 @@ export default function MovieDetail() {
 
   const [isTypingComplete, setIsTypingComplete] = useState(true);
   
+  // Quiz handlers
+  const handleStartQuiz = async () => {
+    if (!movie || quizLoading) return;
+    
+    setQuizLoading(true);
+    try {
+      const questions = await generateQuiz(movie);
+      setQuizQuestions(questions);
+      setQuizOpen(true);
+    } catch (error) {
+      console.error("Failed to generate quiz:", error);
+      // You could show an error toast here
+    } finally {
+      setQuizLoading(false);
+    }
+  };
+
+  const handleQuizComplete = (score) => {
+    if (!movie?.id) return;
+    saveQuizScore(movie.id, score, quizQuestions.length);
+    setPreviousScore({ score, total: quizQuestions.length });
+  };
+
+  // Load previous quiz score on mount
+  useEffect(() => {
+    if (movie?.id) {
+      const score = getQuizScore(movie.id);
+      if (score) {
+        setPreviousScore(score);
+      }
+    }
+  }, [movie?.id]);
+
   const handleAISummary = async () => {
     if (aiLoading || !movie) return;
     
@@ -288,6 +329,51 @@ export default function MovieDetail() {
   };
 
   const [isInWatchlist, setIsInWatchlist] = useState(false);
+  const [isWatched, setIsWatched] = useState(false);
+  const [watchlistError, setWatchlistError] = useState(null);
+
+  // Check if movie is in watchlist or already watched when component mounts
+  useEffect(() => {
+    if (isLoggedIn() && id) {
+      const checkMovieStatus = async () => {
+        try {
+          const response = await getWatchlist();
+          
+          // Process the data to get the correct structure
+          let processedData = [];
+          if (response.data?.data && Array.isArray(response.data.data)) {
+            processedData = response.data.data;
+          } else if (Array.isArray(response.data)) {
+            processedData = response.data;
+          } else if (response.data?.watchlist) {
+            processedData = response.data.watchlist;
+          }
+          
+          // Check if this movie is in the watchlist or watched
+          const movieData = processedData.find(item => item.id.toString() === id.toString());
+          
+          if (movieData) {
+            // Check for pivot data structure
+            if (movieData.pivot) {
+              setIsInWatchlist(movieData.pivot.watchlist === 1 || movieData.pivot.watchlist === true);
+              setIsWatched(movieData.pivot.watched === 1 || movieData.pivot.watched === true);
+            } else {
+              setIsInWatchlist(movieData.watchlist === true);
+              setIsWatched(movieData.watched === true);
+            }
+          } else {
+            setIsInWatchlist(false);
+            setIsWatched(false);
+          }
+
+        } catch (err) {
+          console.error("Error checking watchlist status:", err);
+        }
+      };
+      
+      checkMovieStatus();
+    }
+  }, [id]);
 
   const handleWatchlist = async () => {
     if (!isLoggedIn()) {
@@ -295,16 +381,75 @@ export default function MovieDetail() {
       return;
     }
 
+    // Clear any previous errors
+    setWatchlistError(null);
+
     try {
       if (isInWatchlist) {
         await removeFromWatchlist(id);
         setIsInWatchlist(false);
       } else {
+        // Check if movie is already watched
+        if (isWatched) {
+          setWatchlistError("You've already marked this movie as watched. You can't add it to your watchlist.");
+          return;
+        }
+        
         await addToWatchlist(id);
         setIsInWatchlist(true);
       }
     } catch (error) {
       console.error('Watchlist error:', error);
+      // Show user-friendly error message from API
+      if (error.message) {
+        setWatchlistError(error.message);
+      } else {
+        setWatchlistError("Failed to update watchlist");
+      }
+    }
+  };
+  
+  const handleWatched = async () => {
+    if (!isLoggedIn()) {
+      navigate('/login');
+      return;
+    }
+
+    setWatchlistError(null);
+
+    try {
+      if (isWatched) {
+        // Check if id is valid
+        if (!id) {
+          console.error("Invalid movie ID for markAsUnwatched:", id);
+          setWatchlistError("Invalid movie ID");
+          return;
+        }
+        const response = await markAsUnwatched(id);
+        setIsWatched(false);
+      } else {
+        // Check if id is valid
+        if (!id) {
+          console.error("Invalid movie ID for markAsWatched:", id);
+          setWatchlistError("Invalid movie ID");
+          return;
+        }
+        const response = await markAsWatched(id);
+        setIsWatched(true);
+        
+        // If the movie is in watchlist, remove it (based on your API logic)
+        if (isInWatchlist) {
+          await removeFromWatchlist(id);
+          setIsInWatchlist(false);
+        }
+      }
+    } catch (error) {
+      console.error('Watched status error:', error);
+      if (error.message) {
+        setWatchlistError(error.message);
+      } else {
+        setWatchlistError("Failed to update watched status");
+      }
     }
   };
 
@@ -395,9 +540,9 @@ export default function MovieDetail() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-white/0 dark:from-black/10 via-black/50 to-black/85" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-[260px,1fr] gap-6">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-[260px,1fr] gap-6 pt-24">
           {/* Poster */}
-          <div className="md:sticky md:top-24 self-start">
+          <div className="md:sticky md:top-24 self-start" >
             <div className="rounded-2xl overflow-hidden border border-gray-200/5 dark:border-white/10 shadow-xl bg-gray-100/6 dark:bg-white/5">
               <img
                 src={img.poster(hero.poster_path)}
@@ -405,23 +550,44 @@ export default function MovieDetail() {
                 className="w-full h-[380px] object-cover"
               />
             </div>
-            <div className="mt-4 flex gap-2">
-              <button 
-                onClick={handleWatchlist} 
-                className={`flex-1 px-4 py-2 rounded-md font-semibold ${
-                  isInWatchlist 
-                    ? 'bg-red-600 text-white hover:bg-red-700' 
-                    : 'bg-gray-900 text-white dark:bg-white dark:text-black border border-gray-800 dark:border-white/90'
-                }`}
-              >
-                {isInWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
-              </button>
-              <button onClick={openTrailer} className="flex-1 px-4 py-2 rounded-md bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/20 text-gray-900 dark:text-white text-center hover:bg-gray-100/20">Watch Trailer</button>
+            <div className="mt-4 flex flex-col gap-2">
+              {watchlistError && (
+                <div className="p-2 bg-red-100 border border-red-300 text-red-800 rounded-md text-sm">
+                  {watchlistError}
+                </div>
+              )}
+              <div className="flex flex-col gap-2">
+                <div className="flex gap-2">
+                  <button 
+                    onClick={handleWatchlist} 
+                    className={`flex-1 px-4 py-2 rounded-md font-semibold ${
+                      isInWatchlist 
+                        ? 'bg-red-600 text-white hover:bg-red-700' 
+                        : 'bg-gray-900 text-white dark:bg-white dark:text-black border border-gray-800 dark:border-white/90'
+                    }`}
+                    disabled={!isLoggedIn() || (isWatched && !isInWatchlist)}
+                  >
+                    {isInWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
+                  </button>
+                  <button 
+                    onClick={handleWatched}
+                    className={`flex-1 px-4 py-2 rounded-md font-semibold ${
+                      isWatched 
+                        ? 'bg-green-600 text-white hover:bg-green-700' 
+                        : 'bg-gray-700 text-white hover:bg-gray-800'
+                    }`}
+                    disabled={!isLoggedIn()}
+                  >
+                    {isWatched ? 'Watched' : 'Mark as Watched'}
+                  </button>
+                </div>
+                <button onClick={openTrailer} className="w-full px-4 py-2 rounded-md bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/20 text-gray-900 dark:text-white text-center hover:bg-gray-100/20">Watch Trailer</button>
+              </div>
             </div>
           </div>
 
           {/* Meta */}
-          <div className="pb-6">
+          <div className="pb-6" >
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <Pill>Top pick</Pill>
             </div>
@@ -441,15 +607,51 @@ export default function MovieDetail() {
 
             {/* rating + actions */}
               <div className="mt-4 flex flex-wrap items-center gap-6">
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   <div className="h-10 w-10 rounded-md bg-yellow-400 text-black font-black text-lg flex items-center justify-center">{ratingOf(hero)}</div>
                   <div className="text-sm text-gray-700 dark:text-gray-300">User rating</div>
-                </div>
+                </div> */}
 
                 {/* RatingWidget: disabled when user is not logged in */}
-                <div>
+                {/* <div>
                   <RatingWidget onSubmit={handleRate} disabled={!isLoggedIn()} />
                   {!isLoggedIn() && <div className="text-xs text-gray-500 mt-1">Please <Link to="/login" className="text-blue-600 dark:text-blue-400 underline">sign in</Link> to rate.</div>}
+                </div> */}
+
+                {/* Quiz Button */}
+                <div className="flex flex-col items-start">
+                  <button 
+                    onClick={handleStartQuiz}
+                    disabled={quizLoading || !isLoggedIn()}
+                    className="px-4 py-2 rounded bg-purple-600 text-white font-semibold hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  >
+                    {quizLoading ? (
+                      <>
+                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                        </svg>
+                        <span>Generating Quiz...</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        <span>Take Movie Quiz</span>
+                      </>
+                    )}
+                  </button>
+                  {previousScore && (
+                    <div className="text-xs text-gray-500 mt-1">
+                      Previous score: {previousScore.score}/{previousScore.total}
+                    </div>
+                  )}
+                  {!isLoggedIn() && (
+                    <div className="text-xs text-gray-500 mt-1">
+                      Please <Link to="/login" className="text-blue-600 dark:text-blue-400 underline">sign in</Link> to take quiz
+                    </div>
+                  )}
                 </div>
 
                 <button onClick={() => navigator?.share && navigator.share({ title: hero.title, url: window.location.href })} className="px-3 py-1.5 rounded bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/20 text-sm hover:bg-gray-100/20">Share</button>
@@ -787,6 +989,16 @@ export default function MovieDetail() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Quiz Modal */}
+      <QuizModal
+        isOpen={isQuizOpen}
+        onClose={() => setQuizOpen(false)}
+        questions={quizQuestions}
+        movieTitle={movie?.title}
+        onComplete={handleQuizComplete}
+        isLoading={quizLoading}
+      />
     </div>
   );
 }

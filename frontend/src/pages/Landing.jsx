@@ -4,17 +4,21 @@ import { isLoggedIn } from "../utils/auth";
 import { getTrendingFilms, getTopRatedFilms, getGenres } from "../api/films";
 import api from "../api/api";
 import { motion } from "framer-motion";
+import { getRecentReviews } from '../api/reviews';
 
 const img = {
   poster: (path) =>
-    path ? `https://image.tmdb.org/t/p/w500${path}` : "https://via.placeholder.com/300x450?text=No+Image",
+    path = `https://image.tmdb.org/t/p/w500${path}` ,
+
   backdrop: (path) =>
-    path ? `https://image.tmdb.org/t/p/original${path}` : "https://labuzamovies.com/wp-content/uploads/2016/04/her_trailer_large_verge_medium_landscape.jpg?w=1600&h=900",
+    path = `https://image.tmdb.org/t/p/original${path}` 
 };
+
 
 const ratingOf = (m) => {
   const r = m?.rating ?? m?.vote_average;
-  return typeof r === "number" ? r.toFixed(1) : "N/A";
+  const n = parseFloat(r);
+  return !isNaN(n) ? n.toFixed(1) : "N/A";
 };
 
 const yearOf = (m) => (m?.release_date ? m.release_date.slice(0, 4) : "—");
@@ -125,8 +129,10 @@ export default function Landing() {
   const [trending, setTrending] = useState([]);
   const [topRated, setTopRated] = useState([]);
   const [genres, setGenres] = useState([]);
+  const [recentReviews, setRecentReviews] = useState([]);
 
   const [loading, setLoading] = useState({ trending: true, topRated: true, recommended: true, genres: true });
+  const [loadingReviews, setLoadingReviews] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [gotQuote, setGotQuote] = useState(null);
 
@@ -168,6 +174,17 @@ export default function Landing() {
       .catch(() => setGotQuote(null));
   }, []);
 
+  useEffect(() => {
+    getRecentReviews()
+      .then(res => {
+        // If using axios, res.data; if using our wrapper, just res
+        const reviews = Array.isArray(res.data) ? res.data : res;
+        setRecentReviews(reviews.slice(0, 6));
+      })
+      .catch(() => setRecentReviews([]))
+      .finally(() => setLoadingReviews(false));
+  }, []);
+
   const featured = useMemo(() => {
     const m = trending?.[0];
     if (!m) {
@@ -200,31 +217,31 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-white text-gray-900 dark:bg-black dark:text-gray-200">
       {/* HERO */}
-      <section className="relative w-full h-[460px] md:h-[520px] overflow-hidden">
+      <section className="relative w-full h-[380px] xs:h-[420px] sm:h-[460px] md:h-[520px] overflow-hidden">
         <img src={featured.backdrop} alt={featured.title} className="absolute inset-0 w-full h-full object-cover" style={{ filter: "brightness(0.6)" }} />
         <div className="absolute inset-0 bg-gradient-to-b from-white/0 dark:from-black/10 via-black/50 to-black/80" />
 
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="relative z-10 w-full max-w-7xl mx-auto px-6 h-full flex items-center">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="relative z-10 w-full max-w-7xl mx-auto px-3 xs:px-4 sm:px-6 h-full flex flex-col justify-center">
           <div className="max-w-2xl">
-            <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-white bg-black/40 border border-white/20 px-2 py-1 rounded mb-2">
+            <span className="inline-block text-[10px] xs:text-xs font-semibold uppercase tracking-wider text-white bg-black/40 border border-white/20 px-2 py-1 rounded mb-2">
               Featured This Week
             </span>
 
-            <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight">{featured.title}</h1>
+            <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">{featured.title}</h1>
 
-            <p className="text-white/80 mt-2">{featured.year} {featured.genres?.length ? <>• {featured.genres.join(", ")}</> : null}</p>
+            <p className="text-white/80 mt-2 text-xs xs:text-sm sm:text-base">{featured.year} {featured.genres?.length ? <> {featured.genres.join(", ")}</> : null}</p>
 
-            <p className="text-white/80 mt-3 leading-relaxed line-clamp-4">{featured.overview}</p>
+            <p className="text-white/80 mt-3 leading-relaxed line-clamp-4 text-sm xs:text-base">{featured.overview}</p>
 
             <div className="mt-5 flex flex-wrap gap-3 items-center">
-              <Link to={`/movies/${featured.id}`} className="px-5 py-2 rounded-md bg-yellow-400 text-black font-semibold shadow hover:bg-yellow-300">View Details</Link>
-              <Link to="/discover" className="px-4 py-2 rounded-md bg-white/10 border border-gray-200 dark:border-white/20 text-white dark:text-white hover:bg-white/15">Discover More</Link>
+              <Link to={`/movies/${featured.id}`} className="px-4 xs:px-5 py-2 rounded-md bg-yellow-400 text-black font-semibold shadow hover:bg-yellow-300 text-sm xs:text-base">View Details</Link>
+              <Link to="/discover" className="px-3 xs:px-4 py-2 rounded-md bg-white/10 border border-gray-200 dark:border-white/20 text-white dark:text-white hover:bg-white/15 text-sm xs:text-base">Discover More</Link>
             </div>
           </div>
         </motion.div>
 
         {/* Search dock */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-full max-w-2xl px-6 z-20">
+        <div className="absolute bottom-3 xs:bottom-6 left-1/2 -translate-x-1/2 w-full max-w-2xl px-2 xs:px-4 sm:px-6 z-20">
           <div className="flex items-center bg-white/70 dark:bg-black/70 backdrop-blur border border-gray-200 dark:border-white/15 rounded-lg overflow-hidden shadow-lg">
             <input
               type="text"
@@ -240,7 +257,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-6 pt-8 pb-16">
+      <div className="max-w-7xl mx-auto px-2 xs:px-4 sm:px-6 pt-8 pb-16">
         {isLoggedIn() && recommended.length > 0 && (
           <RowCarousel
             title="Recommended for you"
@@ -270,13 +287,48 @@ export default function Landing() {
         {genres.length > 0 && (
           <section className="mb-10">
             <SectionHeader title="Browse by Genre" />
-            <div className="flex flex-wrap gap-3 p-4 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-white/10">
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-5">
               {genres.map((g) => (
-                <GenrePill key={g.id} genre={g} onClick={() => navigate(`/search?genre=${g.id}`)} />
+                <button
+                  key={g.id}
+                  onClick={() => navigate(`/search?genre=${g.id}`)}
+                  className="group text-center rounded-xl border border-gray-200/5 dark:border-white/10 bg-gray-100/6 dark:bg-white/5 p-4 hover:border-gray-300/10 dark:hover:border-white/20 hover:bg-gray-100/20 dark:hover:bg-white/10 transition focus:outline-none focus:ring-2 focus:ring-fuchsia-400/50"
+                >
+                  <p className="text-gray-900 dark:text-white font-semibold line-clamp-2">{g.name}</p>
+                </button>
               ))}
             </div>
           </section>
         )}
+
+        {/* Recent Reviews Section */}
+        <section className="mb-10">
+          <SectionHeader title="Recent Reviews" />
+          {loadingReviews ? (
+            <div className="text-center py-6 text-gray-400">Loading reviews...</div>
+          ) : recentReviews.length === 0 ? (
+            <div className="text-center py-6 text-gray-400">No recent reviews found.</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {recentReviews.map((review) => (
+                <div key={review.id}>
+                  <button
+                    onClick={() => navigate(`/reviews/${review.id}`)}
+                    className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white/60 dark:bg-gray-800/40 hover:bg-white/80 dark:hover:bg-gray-800/60 hover:border-gray-300 dark:hover:border-white/20 p-4 text-left transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-yellow-400/70"
+                  >
+                    <div className="flex items-center gap-3 mb-1">
+                      <span className="font-semibold text-gray-900 dark:text-white">{review.user?.username || 'User'}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{new Date(review.created_at).toLocaleDateString()}</span>
+                      <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">{review.film?.title && `on ${review.film.title}`}</span>
+                    </div>
+                    <div className="text-gray-600 dark:text-gray-400 text-sm line-clamp-2">{review.content || <i>No content</i>}</div>
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
         <footer className="mt-14 border-t border-gray-200/20 dark:border-white/10 pt-6 text-center text-gray-600 dark:text-gray-400 text-sm">
           <div className="flex flex-wrap items-center justify-center gap-4">
