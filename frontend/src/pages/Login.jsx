@@ -175,25 +175,19 @@ export default function Login() {
               )}
             </motion.button>
 
-
             {/* Additional options */}
             <div className="flex items-center justify-between text-sm">
               <button
                 type="button"
                 onClick={() => navigate("/forgot-password")}
-                className="text-gray-400 hover:text-white transition-colors"
+                className="text-gray-400 hover:text-white transition-colors hover:underline"
               >
-
-            {/* secondary actions */}
-            <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300">
-              <button type="button" className="hover:underline" onClick={() => navigate("/forgot-password") }>
-
                 Forgot password?
               </button>
               <button
                 type="button"
                 onClick={() => navigate("/register")}
-                className="text-red-400 hover:text-red-300 transition-colors"
+                className="text-red-400 hover:text-red-300 transition-colors hover:underline"
               >
                 Create account
               </button>

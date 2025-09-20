@@ -44,10 +44,10 @@ export default function FriendActivityFeed() {
 
   return (
     <section className={`min-h-screen transition-colors duration-300
-      ${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-50'} flex justify-center py-24`}
+      ${theme === 'dark' ? 'bg-black' : 'bg-gray-50'} flex justify-center py-24`}
     >
       <div className={`w-full max-w-3xl rounded-2xl shadow-xl p-6 xs:p-8 border transition-colors duration-300
-        ${theme === 'dark' ? 'bg-gray-800 border-white/10' : 'bg-white border-gray-200'}`}
+        ${theme === 'dark' ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200'}`}
       >
         <div className="flex items-center justify-between mb-4">
           <h2 className={`text-xl md:text-2xl font-semibold tracking-tight
@@ -73,7 +73,7 @@ export default function FriendActivityFeed() {
                   }}
                   className={`w-full rounded-2xl border p-6 md:p-8 min-h-[180px] text-left transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2
                     ${theme === 'dark'
-                      ? 'bg-gray-800 border-white/10 hover:bg-gray-800/60 hover:border-white/20 focus:ring-yellow-400/70 text-gray-200'
+                      ? 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 focus:ring-yellow-400/70 text-gray-200'
                       : 'bg-white border-gray-200 hover:bg-gray-100 hover:border-gray-300 focus:ring-red-400/70 text-gray-900'
                     }`}
                 >

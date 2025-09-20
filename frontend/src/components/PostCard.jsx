@@ -10,7 +10,7 @@ const PostCard = ({ post }) => {
     <div
       className={`p-6 rounded-2xl border backdrop-blur-md hover:scale-[1.01] transition-transform
         ${theme === 'dark' 
-          ? 'bg-gray-800/80 border-gray-700 text-gray-100 hover:bg-gray-700/60' 
+          ? 'bg-white/5 border-white/10 text-white hover:bg-white/10' 
           : 'bg-gray-100/80 border-gray-300 text-gray-900 hover:bg-gray-200/80'}`}
     >
       <div className="flex items-start gap-4">
@@ -22,21 +22,21 @@ const PostCard = ({ post }) => {
         {/* Post Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
-            <span className={`font-medium ${theme === 'dark' ? 'text-gray-100' : 'text-gray-900'}`}>
+            <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               {post.user?.username || 'Unknown'}
             </span>
-            <span className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+            <span className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-500'}`}>
               • {new Date(post.created_at).toLocaleDateString()}
             </span>
           </div>
 
           <Link to={`/forum/${post.id}`} className="block">
-            <h2 className={`font-semibold text-lg mb-2 hover:underline ${theme === 'dark' ? 'text-gray-100' : 'text-gray-900'}`}>
+            <h2 className={`font-semibold text-lg mb-2 hover:underline ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               {post.title}
             </h2>
           </Link>
 
-          <p className={`line-clamp-3 mb-4 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+          <p className={`line-clamp-3 mb-4 ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
             {post.content}
           </p>
 
