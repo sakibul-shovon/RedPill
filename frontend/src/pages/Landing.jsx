@@ -134,7 +134,6 @@ export default function Landing() {
   const [loading, setLoading] = useState({ trending: true, topRated: true, recommended: true, genres: true });
   const [loadingReviews, setLoadingReviews] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [gotQuote, setGotQuote] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -159,19 +158,6 @@ export default function Landing() {
         // errors swallowed per-call
       }
     })();
-  }, []);
-
-  useEffect(() => {
-    fetch('https://api.gameofthronesquotes.xyz/v1/random')
-      .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          setGotQuote(data[0]);
-        } else if (data.sentence) {
-          setGotQuote(data);
-        }
-      })
-      .catch(() => setGotQuote(null));
   }, []);
 
   useEffect(() => {
@@ -329,24 +315,6 @@ export default function Landing() {
             </div>
           )}
         </section>
-
-        <footer className="mt-14 border-t border-gray-200/20 dark:border-white/10 pt-6 text-center text-gray-600 dark:text-gray-400 text-sm">
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link to="/about" className="hover:underline">About</Link>
-            <Link to="/contact" className="hover:underline">Contact</Link>
-            <Link to="/terms" className="hover:underline">Terms</Link>
-            <Link to="/privacy" className="hover:underline">Privacy</Link>
-          </div>
-          {gotQuote && (
-            <div className="mt-4 italic text-base text-gray-800 dark:text-gray-200">
-              <span>❝{gotQuote.sentence}❞</span>
-              {gotQuote.character && (
-                <span className="block mt-1 text-xs text-gray-500 dark:text-gray-400">— {gotQuote.character.name}</span>
-              )}
-            </div>
-          )}
-          <p className="mt-3 text-gray-500 dark:text-gray-500">&copy; {new Date().getFullYear()} RedPill. All rights reserved.</p>
-        </footer>
       </div>
     </div>
   );
