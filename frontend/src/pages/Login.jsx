@@ -168,7 +168,7 @@ export default function Login() {
 
             {/* secondary actions */}
             <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300">
-              <button type="button" className="hover:underline" onClick={() => navigate("/forgot-password")}>
+              <button type="button" className="hover:underline" onClick={() => navigate("/forgot-password") }>
                 Forgot password?
               </button>
               <button type="button" className="text-red-600 hover:underline" onClick={() => navigate("/register")}> 

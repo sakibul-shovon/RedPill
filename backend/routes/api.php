@@ -4,6 +4,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\SendOtpController;
+use App\Http\Controllers\PasswordResetController;
 use Laravel\Passport\Passport;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\UserFilmController;
@@ -31,6 +33,10 @@ Passport::refreshTokensExpireIn(now()->addDays(30));
 // Auth routes
 Route::post('/register', [AuthController::class, 'register'])->name('auth.register');
 Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+// OTP send endpoint (used by frontend ForgotPassword)
+Route::post('/send-otp', [SendOtpController::class, 'send'])->name('verification.sendOtp');
+// Password reset via email (used by frontend ForgotPassword)
+Route::post('/password/reset-with-email', [PasswordResetController::class, 'resetWithEmail'])->name('password.resetWithEmail');
 
 Route::middleware('auth:api')->get('/user', function (Request $request) {
     return $request->user();
