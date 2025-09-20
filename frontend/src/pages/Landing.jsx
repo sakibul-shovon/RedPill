@@ -295,7 +295,7 @@ export default function Landing() {
         {isLoggedIn() && recommended.length > 0 && (
           <RowCarousel
             title="Recommended for you"
-            to="/recommendations"
+            to="/search?recommended=1"
             items={recommended}
             loading={loading.recommended}
             onCardClick={(m) => navigate(`/movies/${m.id}`)}
@@ -304,7 +304,7 @@ export default function Landing() {
 
         <RowCarousel
           title="Trending Now"
-          to="/trending"
+          to="/search?sort_by=popularity"
           items={trending}
           loading={loading.trending}
           onCardClick={(m) => navigate(`/movies/${m.id}`)}
@@ -312,7 +312,7 @@ export default function Landing() {
 
         <RowCarousel
           title="Top Rated"
-          to="/top-rated"
+          to="/search?sort_by=rating"
           items={topRated}
           loading={loading.topRated}
           onCardClick={(m) => navigate(`/movies/${m.id}`)}

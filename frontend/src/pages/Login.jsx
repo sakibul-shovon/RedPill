@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import api from "../api/api";
 import { storeToken } from "../utils/auth";
-import testImg from "../assets/test.jpg";
+
 
 export default function Login() {
   const navigate = useNavigate();
@@ -39,7 +39,7 @@ export default function Login() {
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gray-900 text-gray-100 px-4">
       {/* Movie poster background - Her (2013) */}
       <div className="absolute inset-0 -z-20 bg-cover bg-center" style={{
-        backgroundImage: `url(${testImg})`
+        backgroundImage: "url('/src/assets/loginImage.jpg')"
       }} />
       {/* Dark overlay for readability */}
       <div className="absolute inset-0 -z-10 bg-black/70" />
