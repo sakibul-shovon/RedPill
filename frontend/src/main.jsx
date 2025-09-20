@@ -9,7 +9,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ThemeProvider>
       <UserProvider>
-        <div className="bg-white dark:bg-[#181A20] min-h-screen">
+        <div className="bg-white dark:bg-[#181A20] min-h-screen flex flex-col">
           <App />
         </div>
       </UserProvider>

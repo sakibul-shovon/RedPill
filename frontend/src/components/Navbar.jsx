@@ -23,7 +23,7 @@ const Navbar = () => {
   const NavLinks = () => (
     <>
       <Link to="/" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Home</Link>
-      <Link to="/ai" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Ai</Link>
+      <Link to="/ai" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>AI</Link>
       {logged && user && (
         <>
           <Link to="/forum" className="text-gray-200 hover:text-white px-3 py-1 rounded-md transition" onClick={() => setDrawerOpen(false)}>Forum</Link>
@@ -56,7 +56,7 @@ const Navbar = () => {
     <>
       <nav className="fixed top-4 left-1/2 transform -translate-x-1/2 w-[95%] max-w-6xl px-6 py-3 flex items-center justify-between bg-black/50 backdrop-blur-md rounded-xl shadow-lg z-40">
         <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="RedPill" className="w-8 h-8 rounded-sm" />
+          <img src="/top.svg" alt="RedPill" className="w-8 h-8 rounded-sm" />
           <Link to="/" className="text-lg font-semibold text-white">RedPill</Link>
         </div>
 

@@ -18,7 +18,10 @@ use App\Http\Controllers\FriendshipController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ForumCommentController;
 use App\Http\Controllers\ForumPostController;
+
+use App\Http\Controllers\AIRecommendationController;
 use App\Http\Controllers\FriendActivityController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -71,10 +74,11 @@ Route::middleware(['auth:api', 'admin'])->group(function () {
 // Film routes
 Route::get('/films/trending', [UserFilmController::class, 'trending']);
 Route::get('/films/top-rated', [UserFilmController::class, 'topRated'])->name('films.topRated');
-Route::get('/films/{film}', [UserFilmController::class, 'show'])->name('films.show');
 
 // Search must be before /films/{film} if using GET params
 Route::get('/films/search', [UserFilmController::class, 'search'])->name('films.search');
+
+Route::get('/films/{film}', [UserFilmController::class, 'show'])->name('films.show');
 
 // Recommended films (auth)
 Route::middleware('auth:api')->get('/recommended', [RecommendationController::class, 'recommended'])->name('films.recommended');
@@ -151,6 +155,14 @@ Route::get('/genres', [GenreController::class, 'index']);
 Route::get('/search', [\App\Http\Controllers\SearchController::class, 'search'])->name('search');
 Route::get('/search/history', [\App\Http\Controllers\SearchController::class, 'history'])->name('search.history');
 
+
+// AI Recommendation routes (authenticated users only)
+Route::middleware('auth:api')->group(function () {
+    Route::post('/ai-recommendations', [AIRecommendationController::class, 'generate'])->name('ai.recommendations');
+});
+
+
 Route::middleware('auth:api')->get('/watched', [App\Http\Controllers\UserFilmController::class, 'getWatched']);
 
 Route::middleware('auth:api')->get('/friends/activities', [FriendActivityController::class, 'index']);
+

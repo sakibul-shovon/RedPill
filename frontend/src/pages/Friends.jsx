@@ -85,13 +85,13 @@ export default function Friends() {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex justify-center items-center pt-24">
+    <div className="min-h-screen bg-gray-50 dark:bg-black flex justify-center items-center pt-24">
       <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-red-600"></div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 pt-24 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-black pt-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-6">
 
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
@@ -106,7 +106,7 @@ export default function Friends() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Enter name or username"
-              className="flex-1 p-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="flex-1 p-2 rounded border border-gray-300 dark:border-white/10 bg-white dark:bg-white/5 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500"
             />
             <button
               type="submit"
@@ -117,7 +117,7 @@ export default function Friends() {
             </button>
           </form>
           {results.length > 0 ? results.map(u => (
-            <div key={u.id} className="flex justify-between items-center mb-2 p-3 rounded-lg bg-gray-200 dark:bg-gray-800">
+            <div key={u.id} className="flex justify-between items-center mb-2 p-3 rounded-lg bg-gray-200 dark:bg-white/5 border border-transparent dark:border-white/10">
               <Link to={`/profile/${u.id}`} className="text-gray-900 dark:text-white hover:underline">{u.name} (@{u.username})</Link>
               <button
                 onClick={() => handleAddFriend(u.id)}
@@ -134,7 +134,7 @@ export default function Friends() {
         <CardSection title="Pending Requests" icon={<FaUserPlus className="text-red-500 w-5 h-5 mr-2" />}>
           {pending.length === 0 ? <p className="text-gray-500 dark:text-gray-400">No pending requests</p> :
             pending.map(r => (
-              <div key={r.id} className="flex justify-between items-center mb-2 p-3 rounded-lg bg-gray-200 dark:bg-gray-800">
+              <div key={r.id} className="flex justify-between items-center mb-2 p-3 rounded-lg bg-gray-200 dark:bg-white/5 border border-transparent dark:border-white/10">
                 <Link to={`/profile/${r.friend.id}`} className="text-gray-900 dark:text-white hover:underline">
                   {r.friend.name} (@{r.friend.username})
                 </Link>
@@ -151,7 +151,7 @@ export default function Friends() {
         <CardSection title="Outgoing Requests" icon={<FaUserPlus className="text-yellow-500 w-5 h-5 mr-2" />}>
           {outgoing.length === 0 ? <p className="text-gray-500 dark:text-gray-400">No outgoing requests</p> :
             outgoing.map(r => (
-              <div key={r.id} className="flex justify-between items-center mb-2 p-3 rounded-lg bg-gray-200 dark:bg-gray-800">
+              <div key={r.id} className="flex justify-between items-center mb-2 p-3 rounded-lg bg-gray-200 dark:bg-white/5 border border-transparent dark:border-white/10">
                 <Link to={`/profile/${r.friend.id}`} className="text-gray-900 dark:text-white hover:underline">
                   {r.friend.name} (@{r.friend.username})
                 </Link>
@@ -166,13 +166,13 @@ export default function Friends() {
         {/* Friends List */}
         <CardSection title="Friend List" icon={<FaUserFriends className="text-red-500 w-5 h-5 mr-2" />}>
           {currentUser && (
-            <div className="flex justify-between items-center mb-2 p-3 rounded-lg bg-gray-200 dark:bg-gray-800">
+            <div className="flex justify-between items-center mb-2 p-3 rounded-lg bg-gray-200 dark:bg-white/5 border border-transparent dark:border-white/10">
               <span className="text-gray-900 dark:text-white font-semibold">{currentUser.user.username} (You)</span>
             </div>
           )}
           {friends.length === 0 ? <p className="text-gray-500 dark:text-gray-400">No friends yet</p> :
             friends.map(f => (
-              <div key={f.id} className="flex justify-between items-center mb-2 p-3 rounded-lg bg-gray-200 dark:bg-gray-800">
+              <div key={f.id} className="flex justify-between items-center mb-2 p-3 rounded-lg bg-gray-200 dark:bg-white/5 border border-transparent dark:border-white/10">
                 <Link to={`/profile/${f.friend.id}`} className="text-gray-900 dark:text-white hover:underline">
                   {f.friend.name} (@{f.friend.username})
                 </Link>
@@ -190,7 +190,7 @@ export default function Friends() {
 
 function CardSection({ title, icon, children }) {
   return (
-    <div className="bg-gray-100 dark:bg-gray-800 rounded-xl shadow p-6">
+    <div className="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl shadow p-6">
       <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">{icon}{title}</h2>
       <div className="space-y-2">{children}</div>
     </div>

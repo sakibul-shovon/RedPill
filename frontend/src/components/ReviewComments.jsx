@@ -93,7 +93,7 @@ export default function ReviewComments({ reviewId, comments = [], onUpdate, isAu
                   {comment.user?.name?.[0]?.toUpperCase() || "?"}
                 </div>
                 <div className="flex-1">
-                  <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 relative group">
+                  <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 relative group">
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-medium text-gray-900 dark:text-white">
                         {comment.user?.name || "Anonymous"}
@@ -151,7 +151,7 @@ export default function ReviewComments({ reviewId, comments = [], onUpdate, isAu
                       <textarea
                         value={editContent}
                         onChange={(e) => setEditContent(e.target.value)}
-                        className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full p-2 border border-gray-300 dark:border-gray-700 rounded bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
                         rows={2}
                         autoFocus
                       />
@@ -179,7 +179,7 @@ export default function ReviewComments({ reviewId, comments = [], onUpdate, isAu
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               placeholder="Add a comment..."
-              className="flex-1 min-w-0 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200/5 dark:border-white/10 px-4 py-2 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              className="flex-1 min-w-0 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200/5 dark:border-gray-700 px-4 py-2 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             />
             <button
               type="submit"

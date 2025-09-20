@@ -152,7 +152,7 @@ export function ReviewCard({ review, onUpdate, onDelete, defaultShowComments = f
         {/* Review Header */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-3">
-            <span className="text-gray-900 dark:text-white font-semibold">{review.user?.name || 'Anonymous User'}</span>
+            <span className="text-gray-900 dark:text-white font-semibold">{review.user?.username || 'Anonymous User'}</span>
             <span className="text-gray-500 dark:text-gray-400 text-sm">{formatDate(review.created_at)}</span>
           </div>
           {isLoggedIn() && isOwner(review.user_id) && (

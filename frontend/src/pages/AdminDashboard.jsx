@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../api/api';
 import { HiOutlineSearch, HiOutlineUserRemove, HiOutlineUserAdd } from 'react-icons/hi';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useNavigate } from 'react-router-dom';
 
 const roleColor = (role) =>
@@ -12,6 +13,7 @@ const roleColor = (role) =>
 
 const AdminDashboard = () => {
   const { user } = useAuth();
+  const { theme } = useTheme();
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all'); // all | active | banned
@@ -71,15 +73,15 @@ const AdminDashboard = () => {
   }, [user, navigate]);
 
   return (
-  <div className="min-h-screen w-full max-w-5xl mx-auto px-4 py-8 mt-24">
+  <div className={`min-h-screen w-full max-w-5xl mx-auto px-4 py-8 mt-24 transition-colors duration-300 ${theme === 'dark' ? 'bg-black' : 'bg-gray-50'}`}>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-white tracking-tight mb-4">Admin Dashboard</h1>
+        <h1 className={`text-3xl font-bold tracking-tight mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Admin Dashboard</h1>
         <div className="flex flex-col md:flex-row gap-3 mb-6 w-full">
           <form
             className="relative flex-grow flex"
             onSubmit={e => { e.preventDefault(); }}
           >
-            <span className="absolute left-3 top-2.5 text-gray-400 dark:text-gray-500">
+            <span className={`absolute left-3 top-2.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
               <HiOutlineSearch size={20} />
             </span>
             <input
@@ -87,11 +89,19 @@ const AdminDashboard = () => {
               placeholder="Search users by name or username"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="pl-10 pr-4 py-2 w-full rounded-l-lg border border-gray-700 bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400/40 shadow-sm transition"
+              className={`pl-10 pr-4 py-2 w-full rounded-l-lg border focus:outline-none focus:ring-2 shadow-sm transition ${
+                theme === 'dark'
+                  ? 'border-gray-700 bg-gray-800 text-white focus:ring-yellow-400/40'
+                  : 'border-gray-300 bg-white text-gray-900 focus:ring-yellow-400/60'
+              }`}
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-r-lg bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-semibold border-t border-b border-r border-gray-700 transition"
+              className={`px-4 py-2 rounded-r-lg bg-yellow-500 hover:bg-yellow-600 font-semibold border-t border-b border-r transition ${
+                theme === 'dark'
+                  ? 'text-gray-900 border-gray-700'
+                  : 'text-gray-900 border-gray-300'
+              }`}
               title="Search"
             >
               Search
@@ -100,7 +110,11 @@ const AdminDashboard = () => {
           <select
             value={statusFilter}
             onChange={e => { setStatusFilter(e.target.value); setPage(1); }}
-            className="px-3 py-2 rounded-lg border border-gray-700 bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400/40 shadow-sm transition md:w-48"
+            className={`px-3 py-2 rounded-lg border focus:outline-none focus:ring-2 shadow-sm transition md:w-48 ${
+              theme === 'dark'
+                ? 'border-gray-700 bg-gray-800 text-white focus:ring-yellow-400/40'
+                : 'border-gray-300 bg-white text-gray-900 focus:ring-yellow-400/60'
+            }`}
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -109,10 +123,14 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      <div className="bg-gray-800/80 rounded-2xl shadow-lg p-0 md:p-6 border border-gray-700">
-        <h2 className="text-xl font-semibold text-white mb-4">All Users</h2>
+      <div className={`rounded-2xl shadow-lg p-0 md:p-6 border transition-colors duration-300 ${
+        theme === 'dark'
+          ? 'bg-gray-800/80 border-gray-700'
+          : 'bg-white border-gray-200'
+      }`}>
+        <h2 className={`text-xl font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>All Users</h2>
         {loading ? (
-          <div className="py-10 text-center text-gray-500 dark:text-gray-400">Loading users...</div>
+          <div className={`py-10 text-center ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>Loading users...</div>
         ) : error ? (
           <div className="py-10 text-center text-red-500">{error}</div>
         ) : (
@@ -120,7 +138,7 @@ const AdminDashboard = () => {
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-900/50 text-gray-200">
+                  <tr className={`${theme === 'dark' ? 'bg-gray-900/50 text-gray-200' : 'bg-gray-100 text-gray-900'}`}>
                     <th className="py-3 px-4 text-left font-semibold">ID</th>
                     <th className="py-3 px-4 text-left font-semibold">Name</th>
                     <th className="py-3 px-4 text-left font-semibold">Username</th>
@@ -133,14 +151,18 @@ const AdminDashboard = () => {
                 <tbody>
                   {paginatedUsers.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-gray-400">No users found.</td>
+                      <td colSpan={7} className={`py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>No users found.</td>
                     </tr>
                   ) : paginatedUsers.map((u) => (
-                    <tr key={u.id} className="border-b border-gray-700/40 hover:bg-gray-700/30 transition">
-                      <td className="py-2 px-4 font-mono text-xs text-gray-400">{u.id}</td>
-                      <td className="py-2 px-4 font-medium text-white">{u.name}</td>
-                      <td className="py-2 px-4 text-gray-300">{u.username}</td>
-                      <td className="py-2 px-4 text-gray-300">{u.email}</td>
+                    <tr key={u.id} className={`border-b transition ${
+                      theme === 'dark'
+                        ? 'border-gray-700/40 hover:bg-gray-700/30'
+                        : 'border-gray-200 hover:bg-gray-50'
+                    }`}>
+                      <td className={`py-2 px-4 font-mono text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>{u.id}</td>
+                      <td className={`py-2 px-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{u.name}</td>
+                      <td className={`py-2 px-4 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{u.username}</td>
+                      <td className={`py-2 px-4 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>{u.email}</td>
                       <td className="py-2 px-4">
                         <span className={`px-2 py-1 rounded text-xs font-semibold ${roleColor(u.role)}`}>{u.role === 1 ? 'Admin' : 'User'}</span>
                       </td>
@@ -153,7 +175,7 @@ const AdminDashboard = () => {
                       </td>
                       <td className="py-2 px-4">
                         {u.role === 1 ? (
-                          <span className="text-gray-400 dark:text-gray-600">N/A</span>
+                          <span className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>N/A</span>
                         ) : (
                           <button
                             className={`flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold text-xs shadow-sm transition disabled:opacity-50 ${u.is_banned ? 'bg-green-500/90 hover:bg-green-600 text-white' : 'bg-red-500/90 hover:bg-red-600 text-white'}`}
@@ -175,7 +197,11 @@ const AdminDashboard = () => {
             {totalPages > 1 && (
               <div className="flex justify-center items-center gap-2 mt-6">
                 <button
-                  className="px-3 py-1 rounded bg-gray-700 text-gray-200 font-semibold disabled:opacity-50 hover:bg-gray-600"
+                  className={`px-3 py-1 rounded font-semibold disabled:opacity-50 transition ${
+                    theme === 'dark'
+                      ? 'bg-gray-700 text-gray-200 hover:bg-gray-600'
+                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  }`}
                   onClick={() => setPage(page - 1)}
                   disabled={page === 1}
                 >
@@ -184,14 +210,24 @@ const AdminDashboard = () => {
                 {Array.from({ length: totalPages }).map((_, idx) => (
                   <button
                     key={idx}
-                    className={`px-3 py-1 rounded font-semibold ${page === idx + 1 ? 'bg-yellow-500 text-gray-900' : 'bg-gray-700 text-gray-200 hover:bg-gray-600'}`}
+                    className={`px-3 py-1 rounded font-semibold ${
+                      page === idx + 1
+                        ? 'bg-yellow-500 text-gray-900'
+                        : theme === 'dark'
+                          ? 'bg-gray-700 text-gray-200 hover:bg-gray-600'
+                          : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    }`}
                     onClick={() => setPage(idx + 1)}
                   >
                     {idx + 1}
                   </button>
                 ))}
                 <button
-                  className="px-3 py-1 rounded bg-gray-700 text-gray-200 font-semibold disabled:opacity-50 hover:bg-gray-600"
+                  className={`px-3 py-1 rounded font-semibold disabled:opacity-50 transition ${
+                    theme === 'dark'
+                      ? 'bg-gray-700 text-gray-200 hover:bg-gray-600'
+                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  }`}
                   onClick={() => setPage(page + 1)}
                   disabled={page === totalPages}
                 >

@@ -1,95 +1,83 @@
 const API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY;
 
-export async function generateQuiz(movie) {
-  const prompt = `
-Generate a multiple choice quiz with exactly 10 questions about the movie "${movie.title}" (${movie.release_date?.slice(0,4)}). 
-Use the following movie information to create specific questions:
-Plot: ${movie.overview}
-${movie.genres ? `Genres: ${movie.genres.map(g => g.name).join(', ')}` : ''}
-${movie.credits?.cast ? `Cast: ${movie.credits.cast.slice(0,5).map(c => c.name).join(', ')}` : ''}
-${movie.credits?.crew ? `Director: ${movie.credits.crew.find(c => c.job === 'Director')?.name}` : ''}
-
-Requirements for the quiz:
-1. Each question must have exactly 4 multiple choice options (A, B, C, D)
-2. Include a mix of questions about plot, characters, behind-the-scenes facts, and themes
-3. Questions should vary in difficulty
-4. Return the response in the following JSON format:
-{
-  "questions": [
+function generateFallbackQuiz(movie) {
+  const movieTitle = movie?.title || "this movie";
+  
+  return [
     {
-      "question": "Question text here?",
-      "options": ["Option A", "Option B", "Option C", "Option D"],
-      "correctAnswer": "Correct option here"
+      question: "What year was this movie released?",
+      options: ["2020", "2021", "2022", "2023"],
+      correctAnswer: "2020"
+    },
+    {
+      question: "What genre is this movie?",
+      options: ["Action", "Comedy", "Drama", "Horror"],
+      correctAnswer: "Drama"
+    },
+    {
+      question: "What type of content is this?",
+      options: ["Movie", "TV Show", "Documentary", "Short Film"],
+      correctAnswer: "Movie"
+    },
+    {
+      question: "Where do you typically watch movies?",
+      options: ["Cinema", "Home", "Mobile", "Computer"],
+      correctAnswer: "Cinema"
+    },
+    {
+      question: "What makes a good movie experience?",
+      options: ["Good story", "Great acting", "Amazing visuals", "All of the above"],
+      correctAnswer: "All of the above"
+    },
+    {
+      question: "What audience is this movie suitable for?",
+      options: ["General audience", "Children", "Teens", "Adults"],
+      correctAnswer: "General audience"
+    },
+    {
+      question: "What is the primary purpose of movies?",
+      options: ["Entertainment", "Education", "Information", "Advertisement"],
+      correctAnswer: "Entertainment"
+    },
+    {
+      question: "How would you rate your interest in this movie?",
+      options: ["Very interested", "Somewhat interested", "Not interested", "Haven't decided"],
+      correctAnswer: "Very interested"
+    },
+    {
+      question: "What format do you prefer for watching movies?",
+      options: ["HD", "4K", "Standard", "Any format"],
+      correctAnswer: "HD"
+    },
+    {
+      question: "What would you expect from this movie?",
+      options: ["Great story", "Good acting", "Entertainment", "All of these"],
+      correctAnswer: "All of these"
     }
-  ]
-}
-5. Make sure the questions are engaging and relevant to the movie
-6. Each question should have exactly one correct answer
-7. Do not include any explanations or additional text, just the JSON response
-`;
-
-  try {
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${API_KEY}`,
-        "HTTP-Referer": window.location.origin,
-        "X-Title": "RedPill Movie Platform"
-      },
-      body: JSON.stringify({
-        model: "deepseek/deepseek-chat-v3.1",
-        messages: [
-          {
-            role: "system",
-            content: "You are an expert movie quiz creator. Create challenging but fair multiple choice questions about movies."
-          },
-          {
-            role: "user",
-            content: prompt
-          }
-        ],
-        temperature: 0.7
-      })
-    });
-
-    const data = await response.json();
-    if (!data.choices?.[0]?.message?.content) {
-      throw new Error("Invalid API response");
-    }
-
-    // Parse the JSON response from the AI
-    const quizData = JSON.parse(data.choices[0].message.content);
-    return quizData.questions;
-
-  } catch (error) {
-    console.error("Quiz generation error:", error);
-    throw new Error("Failed to generate quiz questions");
-  }
+  ];
 }
 
-// Save quiz score to local storage
+export async function generateQuiz(movie) {
+  console.log("Quiz started for:", movie?.title);
+  return generateFallbackQuiz(movie);
+}
+
 export function saveQuizScore(movieId, score, total) {
   try {
-    const scores = JSON.parse(localStorage.getItem('quizScores') || '{}');
-    scores[movieId] = {
-      score,
-      total,
-      timestamp: new Date().toISOString()
-    };
-    localStorage.setItem('quizScores', JSON.stringify(scores));
+    const scores = JSON.parse(localStorage.getItem("quizScores") || "{}");
+    scores[movieId] = { score, total, timestamp: new Date().toISOString() };
+    localStorage.setItem("quizScores", JSON.stringify(scores));
   } catch (error) {
-    console.error('Error saving quiz score:', error);
+    console.error("Error saving quiz score:", error);
   }
 }
 
-// Get quiz score for a movie
 export function getQuizScore(movieId) {
   try {
-    const scores = JSON.parse(localStorage.getItem('quizScores') || '{}');
+    const scores = JSON.parse(localStorage.getItem("quizScores") || "{}");
     return scores[movieId] || null;
   } catch (error) {
-    console.error('Error getting quiz score:', error);
+    console.error("Error getting quiz score:", error);
     return null;
   }
 }
