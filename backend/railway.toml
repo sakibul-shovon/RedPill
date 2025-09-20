@@ -1,0 +1,20 @@
+# Railway Project Configuration for Laravel Backend
+
+[project]
+name = "redpill-backend"
+path = "./"  # Since railway.toml is inside the backend folder, './' points to Laravel root
+
+[build]
+command = """
+composer install --no-dev --optimize-autoloader
+php artisan config:clear
+php artisan cache:clear
+php artisan route:clear
+php artisan view:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+"""
+
+[deploy]
+command = "vendor/bin/frankenphp -S 0.0.0.0:8080 public/index.php"
