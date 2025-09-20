@@ -10,7 +10,7 @@ const img = {
   poster: (path) =>
     path ? `https://image.tmdb.org/t/p/w500${path}` : "https://via.placeholder.com/300x450?text=No+Image",
   backdrop: (path) =>
-    path ? `https://image.tmdb.org/t/p/original${path}` : "https://www.imdb.com/title/tt0109830/mediaviewer/rm1954748672/?ref_=ext_shr_lnk",
+    path ? `https://image.tmdb.org/t/p/original${path}` : "https://via.placeholder.com/300x450?text=No+Image",
 };
 
 const ratingOf = (m) => {
