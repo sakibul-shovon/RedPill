@@ -3,6 +3,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Chatbot from "./components/Chatbot";
+import Footer from "./components/Footer";
 
 // Pages
 import Landing from "./pages/Landing";
@@ -24,6 +25,12 @@ import FriendActivityFeed from "./pages/FriendActivityFeed";
 import ForumFeed from "./pages/ForumFeed";
 import ForumPostDetail from "./pages/ForumPostDetail.jsx";
 import ForumPostCreateEdit from "./pages/ForumPostCreateEdit";
+
+// Info pages
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 
 // Placeholder pages
 function Placeholder({ title }) {
@@ -51,10 +58,10 @@ export default function App() {
           <Route path="/reviews/:id" element={<ReviewDetails />} />
           <Route path="/watchlist" element={<Watchlist />} />
           <Route path="/ai" element={<AIRecommendations />} />
-          <Route path="/about" element={<Placeholder title="About" />} />
-          <Route path="/contact" element={<Placeholder title="Contact" />} />
-          <Route path="/terms" element={<Placeholder title="Terms & Conditions" />} />
-          <Route path="/privacy" element={<Placeholder title="Privacy Policy" />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/discover" element={<Placeholder title="Discover" />} />
           <Route path="/trending" element={<Placeholder title="Trending" />} />
           <Route path="/top-rated" element={<Placeholder title="Top Rated" />} />
@@ -85,6 +92,7 @@ export default function App() {
           <Route path="/AI Recommendation" element={<Navigate to="/ai" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <FooterVisibility />
         <GlobalChatbotVisibility />
       </Router>
     </AuthProvider>
@@ -94,6 +102,13 @@ export default function App() {
 // Always show Navbar
 function NavbarVisibility() {
   return <Navbar />;
+}
+
+// Show Footer on all pages except login/register
+function FooterVisibility() {
+  const { pathname } = useLocation();
+  if (pathname === "/login" || pathname === "/register") return null;
+  return <Footer />;
 }
 
 // Hide Chatbot only on login/register

@@ -2,12 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { usersApi } from '../api/usersApi';
 import { getWatchlist, getWatched } from '../api/watchlist';
-import { FaFilm, FaStar, FaComment, FaThumbsUp, FaBookmark } from 'react-icons/fa';
+import { FaFilm, FaStar, FaComment, FaThumbsUp, FaBookmark, FaBrain } from 'react-icons/fa';
 import UserReviewsSection from './UserReviewsSection';
 import UserForumPostsSection from './UserForumPostsSection';
+import UserProfileAnalysis from '../components/UserProfileAnalysis';
+import { analyzeUserProfile } from '../services/profileAnalysis';
+import { useUser } from '../context/UserContext';
 
 export default function UserProfile() {
     const { id } = useParams(); // if visiting /profile/:id
+    const { user: currentUser } = useUser(); // Get current logged in user
     const [profile, setProfile] = useState(null);
     const [watchlist, setWatchlist] = useState([]);
     const [watched, setWatched] = useState([]);
@@ -15,6 +19,14 @@ export default function UserProfile() {
     const [forumPosts, setForumPosts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    
+    // Analysis states
+    const [analysis, setAnalysis] = useState(null);
+    const [analysisLoading, setAnalysisLoading] = useState(false);
+    const [showAnalysis, setShowAnalysis] = useState(false);
+
+    // Check if this is the current user's own profile
+    const isOwnProfile = !id || (currentUser && profile && currentUser.id === profile.id);
 
     useEffect(() => {
         fetchProfileData();
@@ -61,6 +73,33 @@ export default function UserProfile() {
         }
     };
 
+    const handleAnalyzeProfile = async () => {
+        if (!profile || isOwnProfile || analysisLoading) return;
+        
+        setAnalysisLoading(true);
+        try {
+            const userData = {
+                ...profile,
+                watchlist: watchlist,
+                watchedMovies: watched,
+                reviews: reviews
+            };
+            
+            const result = await analyzeUserProfile(userData);
+            setAnalysis(result);
+            setShowAnalysis(true);
+        } catch (error) {
+            console.error('Analysis failed:', error);
+            // Could show a toast error here
+        } finally {
+            setAnalysisLoading(false);
+        }
+    };
+
+    const handleCloseAnalysis = () => {
+        setShowAnalysis(false);
+    };
+
 
 
     if (loading) return <LoadingScreen />;
@@ -77,6 +116,42 @@ export default function UserProfile() {
                     reviewsCount={profile.reviews_count || 0}
                     forumPostsCount={profile.forum_posts_count || 0}
                 />
+                
+                {/* AI Analysis Button - Only show for other users */}
+                {!isOwnProfile && (
+                    <div className="mb-8">
+                        {!showAnalysis ? (
+                            <div className="text-center">
+                                <button
+                                    onClick={handleAnalyzeProfile}
+                                    disabled={analysisLoading}
+                                    className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 disabled:scale-100 disabled:cursor-not-allowed"
+                                >
+                                    {analysisLoading ? (
+                                        <>
+                                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                            Analyzing Movie Personality...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <FaBrain className="text-lg" />
+                                            Analyze Movie Personality
+                                        </>
+                                    )}
+                                </button>
+                                <p className="text-gray-400 text-sm mt-2">
+                                    Discover {profile.name}'s movie preferences and compatibility
+                                </p>
+                            </div>
+                        ) : (
+                            <UserProfileAnalysis 
+                                analysis={analysis}
+                                onClose={handleCloseAnalysis}
+                            />
+                        )}
+                    </div>
+                )}
+                
                 <MoviesSection title="Watchlist" movies={watchlist} linkPrefix="/movies" />
                 <MoviesSection title="Watched Movies" movies={watched} linkPrefix="/movies" />                
                 <UserReviewsSection userId={profile.id} />
