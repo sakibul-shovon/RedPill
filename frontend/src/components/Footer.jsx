@@ -19,6 +19,14 @@ export default function Footer() {
       .catch(() => setGotQuote(null));
   }, []);
 
+  // Function to scroll to top
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  };
+
   return (
     <footer className="bg-gray-100 dark:bg-black border-t border-gray-300 dark:border-gray-800 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -60,6 +68,7 @@ export default function Footer() {
               <li>
                 <Link 
                   to="/about" 
+                  onClick={scrollToTop}
                   className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors text-sm"
                 >
                   About Us
@@ -68,6 +77,7 @@ export default function Footer() {
               <li>
                 <Link 
                   to="/contact" 
+                  onClick={scrollToTop}
                   className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors text-sm"
                 >
                   Contact
@@ -76,6 +86,7 @@ export default function Footer() {
               <li>
                 <Link 
                   to="/terms" 
+                  onClick={scrollToTop}
                   className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors text-sm"
                 >
                   Terms of Service
@@ -84,6 +95,7 @@ export default function Footer() {
               <li>
                 <Link 
                   to="/privacy" 
+                  onClick={scrollToTop}
                   className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors text-sm"
                 >
                   Privacy Policy
