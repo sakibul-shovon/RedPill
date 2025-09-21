@@ -51,8 +51,8 @@ function Pill({ children }) {
 function KeyVal({ k, v }) {
   return (
     <div className="flex gap-3 text-sm">
-      <div className="min-w-[120px] text-gray-500 dark:text-gray-400">{k}</div>
-      <div className="text-gray-700 dark:text-gray-200 flex-1">{v || "—"}</div>
+      <div className="min-w-[120px] text-gray-300">{k}</div>
+      <div className="text-gray-100 flex-1">{v || "—"}</div>
     </div>
   );
 }
@@ -536,9 +536,9 @@ export default function MovieDetail() {
           src={img.backdrop(hero.backdrop_path)}
           alt={hero.title}
           className="absolute inset-0 w-full h-full object-cover"
-          style={{ filter: "brightness(0.55)" }}
+          style={{ filter: "brightness(0.4)" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/0 dark:from-black/10 via-black/50 to-black/85" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/60 to-black/90 dark:from-black/10 dark:via-black/50 dark:to-black/85" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-[260px,1fr] gap-6 pt-24">
           {/* Poster */}
@@ -591,9 +591,9 @@ export default function MovieDetail() {
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <Pill>Top pick</Pill>
             </div>
-            <h1 className="text-gray-900 dark:text-white text-4xl md:text-5xl font-extrabold tracking-tight">{hero.title}</h1>
+            <h1 className="text-white text-4xl md:text-5xl font-extrabold tracking-tight">{hero.title}</h1>
 
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-gray-600 dark:text-gray-300">
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-gray-200">
               <span>{yearOf(hero)}</span>
               <span>•</span>
               <span>{runtimeOf(hero.runtime)}</span>
@@ -657,7 +657,7 @@ export default function MovieDetail() {
                 <button onClick={() => navigator?.share && navigator.share({ title: hero.title, url: window.location.href })} className="px-3 py-1.5 rounded bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/20 text-sm hover:bg-gray-100/20">Share</button>
               </div>            {/* Synopsis */}
             {hero.overview ? (
-              <p className="mt-5 text-gray-700 dark:text-gray-200 leading-relaxed max-w-3xl">{hero.overview}</p>
+              <p className="mt-5 text-gray-100 leading-relaxed max-w-3xl">{hero.overview}</p>
             ) : null}
 
             {/* Credits small */}
@@ -734,10 +734,10 @@ export default function MovieDetail() {
 
         {/* AI Summary Section */}
         <section className="mb-10">
-          <div className="relative rounded-2xl bg-gradient-to-b from-black/80 to-black/40 dark:from-white/5 dark:to-white/0 backdrop-blur-sm border border-white/10 p-6 overflow-hidden group">
+          <div className="relative rounded-2xl bg-gradient-to-b from-gray-50 to-gray-100/50 dark:from-gray-900/80 dark:to-gray-800/40 backdrop-blur-sm border border-gray-300 dark:border-gray-600 p-6 overflow-hidden group shadow-md ring-1 ring-gray-200 dark:ring-gray-700">
             {/* Background effects */}
-            <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 dark:from-indigo-500/5 dark:via-purple-500/5 dark:to-pink-500/5 opacity-40"></div>
-            <div className="absolute inset-0 bg-gradient-to-br from-black/20 to-transparent dark:from-white/5"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 via-purple-500/5 to-pink-500/5 dark:from-indigo-500/10 dark:via-purple-500/10 dark:to-pink-500/10 opacity-40"></div>
+            <div className="absolute inset-0 bg-gradient-to-br from-gray-200/10 to-transparent dark:from-gray-900/20 dark:to-transparent"></div>
             
             {/* Header */}
             <div className="relative flex items-center justify-between mb-6">
@@ -748,8 +748,8 @@ export default function MovieDetail() {
                   </svg>
                 </div>
                 <div>
-                  <h2 className="text-lg md:text-xl font-bold bg-gradient-to-r from-indigo-200 to-purple-200 dark:from-indigo-200 dark:to-purple-200 text-transparent bg-clip-text">AI-Powered Insights</h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Discover unique perspectives on this film</p>
+                  <h2 className="text-lg md:text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-200 dark:to-purple-200 text-transparent bg-clip-text">AI-Powered Insights</h2>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Discover unique perspectives on this film</p>
                 </div>
               </div>
               
@@ -787,7 +787,7 @@ export default function MovieDetail() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="text-gray-500 dark:text-gray-400 text-sm"
+                  className="text-gray-600 dark:text-gray-400 text-sm"
                 >
                   Click 'Generate AI Summary' to get an AI-powered analysis of this film.
                 </motion.div>
@@ -798,7 +798,7 @@ export default function MovieDetail() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="flex items-center gap-3 text-gray-500 dark:text-gray-400"
+                  className="flex items-center gap-3 text-gray-600 dark:text-gray-400"
                 >
                   <div className="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></div>
                   <div className="w-2 h-2 rounded-full bg-purple-500 animate-ping [animation-delay:0.2s]"></div>
@@ -815,7 +815,7 @@ export default function MovieDetail() {
                   transition={{ duration: 0.3 }}
                   className="relative"
                 >
-                  <div className="relative text-gray-700 dark:text-gray-200 leading-relaxed text-base">
+                  <div className="relative text-gray-800 dark:text-gray-200 leading-relaxed text-base">
                     <TypewriterEffect 
                       text={aiSummary} 
                       onComplete={() => setIsTypingComplete(true)}
