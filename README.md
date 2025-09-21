@@ -155,6 +155,7 @@ npm run dev
 
 ## 10. Screenshots
 
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/7506fe51-dbf3-4144-8357-910f5d6374c0" />
 
 
 ## 11. Limitations / Known Issues
