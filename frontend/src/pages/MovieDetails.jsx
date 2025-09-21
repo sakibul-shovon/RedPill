@@ -56,6 +56,15 @@ function KeyVal({ k, v }) {
     </div>
   );
 }
+
+function DetailsKeyVal({ k, v }) {
+  return (
+    <div className="flex gap-3 text-sm">
+      <div className="min-w-[120px] text-gray-600 dark:text-gray-400">{k}</div>
+      <div className="text-gray-900 dark:text-gray-200 flex-1">{v || "—"}</div>
+    </div>
+  );
+}
 function MediaThumb({ type, thumb, onClick }) {
   return (
     <button
@@ -856,14 +865,14 @@ export default function MovieDetail() {
         <section className="mb-10">
           <h2 className="text-gray-900 dark:text-white text-lg md:text-xl font-semibold mb-3">Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-2xl bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/10 p-5">
-            <KeyVal k="Status" v={movie?.status} />
-            <KeyVal k="Original Title" v={movie?.original_title} />
-            <KeyVal k="Release" v={movie?.release_date ? new Date(movie.release_date).toLocaleDateString() : "—"} />
-            <KeyVal k="Runtime" v={runtimeOf(movie?.runtime)} />
-            <KeyVal k="Budget" v={money(movie?.budget)} />
-            <KeyVal k="Revenue" v={money(movie?.revenue)} />
-            <KeyVal k="Production" v={movie?.production_companies?.map((c) => c.name).join(", ")} />
-            <KeyVal k="Countries" v={movie?.production_countries?.map((c) => c.name).join(", ")} />
+            <DetailsKeyVal k="Status" v={movie?.status} />
+            <DetailsKeyVal k="Original Title" v={movie?.original_title} />
+            <DetailsKeyVal k="Release" v={movie?.release_date ? new Date(movie.release_date).toLocaleDateString() : "—"} />
+            <DetailsKeyVal k="Runtime" v={runtimeOf(movie?.runtime)} />
+            <DetailsKeyVal k="Budget" v={money(movie?.budget)} />
+            <DetailsKeyVal k="Revenue" v={money(movie?.revenue)} />
+            <DetailsKeyVal k="Production" v={movie?.production_companies?.map((c) => c.name).join(", ")} />
+            <DetailsKeyVal k="Countries" v={movie?.production_countries?.map((c) => c.name).join(", ")} />
           </div>
         </section>
 
@@ -881,14 +890,6 @@ export default function MovieDetail() {
             </RowScroller>
           </section>
         ) : null}
-
-        {/* FOOTER CTA */}
-        <div className="mt-12 text-center">
-          <Link to="/discover" className="inline-flex items-center gap-2 px-5 py-2 rounded-md bg-gray-100/6 dark:bg-white/5 border border-gray-200/5 dark:border-white/10 text-gray-900 dark:text-white hover:bg-gray-100/20">
-            Discover more titles
-            <svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M13 5.83 14.17 7l-4.88 4.88L7 10.71zm0 12.34 6-6-6-6L17 7.17 12.17 12 17 16.83z"/></svg>
-          </Link>
-        </div>
       </div>
 
       {/* USER REVIEWS (last section) */}

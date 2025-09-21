@@ -269,7 +269,7 @@ export default function Landing() {
 
             <div className="mt-5 flex flex-wrap gap-3 items-center">
               <Link to={`/movies/${featured.id}`} className="px-4 xs:px-5 py-2 rounded-md bg-yellow-400 text-black font-semibold shadow hover:bg-yellow-300 text-sm xs:text-base">View Details</Link>
-              <Link to="/discover" className="px-3 xs:px-4 py-2 rounded-md bg-white/10 border border-gray-200 dark:border-white/20 text-white dark:text-white hover:bg-white/15 text-sm xs:text-base">Discover More</Link>
+              <Link to="/search?genre=1" className="px-3 xs:px-4 py-2 rounded-md bg-white/10 border border-gray-200 dark:border-white/20 text-white dark:text-white hover:bg-white/15 text-sm xs:text-base">Discover More</Link>
             </div>
           </div>
         </motion.div>
