@@ -107,58 +107,59 @@ export default function UserProfile() {
     if (!profile) return <ErrorScreen message="No profile data available" />;
 
     return (
-        <div className="min-h-screen bg-white dark:bg-black dark:text-gray-200 pt-20 px-2 xs:px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto">
-                <ProfileHeader profile={profile} />
-                <StatsGrid
-                    profile={profile}
-                    watchedCount={watched.length} // array exists, keep as is
-                    reviewsCount={profile.reviews_count || 0}
-                    forumPostsCount={profile.forum_posts_count || 0}
-                />
-                
-                {/* AI Analysis Button - Only show for other users */}
-                {!isOwnProfile && (
-                    <div className="mb-8">
-                        {!showAnalysis ? (
-                            <div className="text-center">
-                                <button
-                                    onClick={handleAnalyzeProfile}
-                                    disabled={analysisLoading}
-                                    className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 disabled:scale-100 disabled:cursor-not-allowed"
-                                >
-                                    {analysisLoading ? (
-                                        <>
-                                            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                            Analyzing Movie Personality...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <FaBrain className="text-lg" />
-                                            Analyze Movie Personality
-                                        </>
-                                    )}
-                                </button>
-                                <p className="text-gray-400 text-sm mt-2">
-                                    Discover {profile.name}'s movie preferences and compatibility
-                                </p>
-                            </div>
-                        ) : (
-                            <UserProfileAnalysis 
-                                analysis={analysis}
-                                onClose={handleCloseAnalysis}
-                            />
-                        )}
-                    </div>
-                )}
-                
-                <MoviesSection title="Watchlist" movies={watchlist} linkPrefix="/movies" />
-                <MoviesSection title="Watched Movies" movies={watched} linkPrefix="/movies" />                
-                <UserReviewsSection userId={profile.id} />
-                <UserForumPostsSection userId={profile.id} />
-                <UserActivity profile={profile} />
+        <>
+            <div className="min-h-screen bg-white dark:bg-black dark:text-gray-200 pt-20 px-2 xs:px-4 sm:px-6 lg:px-8 pb-12">
+                <div className="max-w-4xl mx-auto">
+                    <ProfileHeader profile={profile} />
+                    <StatsGrid
+                        profile={profile}
+                        watchedCount={watched.length} // array exists, keep as is
+                        reviewsCount={profile.reviews_count || 0}
+                        forumPostsCount={profile.forum_posts_count || 0}
+                    />
+                    {/* AI Analysis Button - Only show for other users */}
+                    {!isOwnProfile && (
+                        <div className="mb-8">
+                            {!showAnalysis ? (
+                                <div className="text-center">
+                                    <button
+                                        onClick={handleAnalyzeProfile}
+                                        disabled={analysisLoading}
+                                        className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 disabled:scale-100 disabled:cursor-not-allowed"
+                                    >
+                                        {analysisLoading ? (
+                                            <>
+                                                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                                Analyzing Movie Personality...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <FaBrain className="text-lg" />
+                                                Analyze Movie Personality
+                                            </>
+                                        )}
+                                    </button>
+                                    <p className="text-gray-400 text-sm mt-2">
+                                        Discover {profile.name}'s movie preferences and compatibility
+                                    </p>
+                                </div>
+                            ) : (
+                                <UserProfileAnalysis 
+                                    analysis={analysis}
+                                    onClose={handleCloseAnalysis}
+                                />
+                            )}
+                        </div>
+                    )}
+                    <MoviesSection title="Watchlist" movies={watchlist} linkPrefix="/movies" />
+                    <MoviesSection title="Watched Movies" movies={watched} linkPrefix="/movies" />                
+                    <UserReviewsSection userId={profile.id} />
+                    <UserForumPostsSection userId={profile.id} />
+                    <UserActivity profile={profile} />
+                </div>
             </div>
-        </div>
+          
+        </>
     );
 }
 
@@ -232,30 +233,76 @@ function StatCard({ icon, title, value }) {
 }
 
 function MoviesSection({ title, movies, linkPrefix }) {
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 5;
+    const totalPages = Math.ceil(movies.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const currentMovies = movies.slice(startIndex, endIndex);
+
+    const handlePrev = () => {
+        if (currentPage > 1) setCurrentPage(currentPage - 1);
+    };
+    const handleNext = () => {
+        if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+    };
+
     return (
         <div className="bg-gray-100/60 dark:bg-white/5 border border-gray-200/10 dark:border-white/10 rounded-2xl shadow-xl p-4 xs:p-6 mb-6">
-            <div className="flex items-center mb-4">
-                <FaBookmark className="text-red-500 w-6 h-6 mr-2" />
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{title}</h2>
+            <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center">
+                    <FaBookmark className="text-red-500 w-6 h-6 mr-2" />
+                    <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{title}</h2>
+                </div>
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                    {movies.length} movie{movies.length !== 1 ? 's' : ''}
+                </span>
             </div>
+
             {movies.length === 0 ? (
                 <p className="text-gray-600 dark:text-gray-400">No movies in this list yet.</p>
             ) : (
-                <div className="space-y-2">
-                    {movies.map((movie) => (
-                        <Link
-                            key={movie.id}
-                            to={`${linkPrefix}/${movie.id}`}
-                            className="flex items-center justify-between p-3 bg-gray-200 dark:bg-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors duration-200"
-                        >
-                            <div className="flex-1">
-                                <h3 className="text-gray-900 dark:text-white font-medium">{movie.title}</h3>
-                                <p className="text-gray-600 dark:text-gray-400 text-sm">{movie.year || movie.release_date?.substring(0, 4)}</p>
-                            </div>
-                            <FaFilm className="text-red-500 w-4 h-4 ml-2" />
-                        </Link>
-                    ))}
-                </div>
+                <>
+                    <div className="space-y-2 mb-4">
+                        {currentMovies.map((movie) => (
+                            <Link
+                                key={movie.id}
+                                to={`${linkPrefix}/${movie.id}`}
+                                className="flex items-center justify-between p-3 bg-gray-200 dark:bg-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors duration-200"
+                            >
+                                <div className="flex-1">
+                                    <h3 className="text-gray-900 dark:text-white font-medium">{movie.title}</h3>
+                                    <p className="text-gray-600 dark:text-gray-400 text-sm">{movie.year || movie.release_date?.substring(0, 4)}</p>
+                                </div>
+                                <FaFilm className="text-red-500 w-4 h-4 ml-2" />
+                            </Link>
+                        ))}
+                    </div>
+
+                    {/* Prev/Next Pagination */}
+                    {totalPages > 1 && (
+                        <div className="flex items-center justify-end space-x-2 mt-4">
+                            <button
+                                onClick={handlePrev}
+                                disabled={currentPage === 1}
+                                className="px-4 py-1 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                            >
+                                Prev
+                            </button>
+                            <button
+                                onClick={handleNext}
+                                disabled={currentPage === totalPages}
+                                className="px-4 py-1 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                            >
+                                Next
+                            </button>
+                        </div>
+                    )}
+
+                    <div className="text-center text-xs text-gray-500 dark:text-gray-400 mt-2">
+                        Showing {startIndex + 1}-{Math.min(endIndex, movies.length)} of {movies.length}
+                    </div>
+                </>
             )}
         </div>
     );
@@ -263,7 +310,7 @@ function MoviesSection({ title, movies, linkPrefix }) {
 
 function UserActivity({ profile }) {
     return (
-        <div className="bg-gray-100/60 dark:bg-white/5 border border-gray-200/10 dark:border-white/10 rounded-2xl shadow-xl p-4 xs:p-6 mb-6">
+        <div className="bg-gray-100/60 dark:bg-white/5 border border-gray-200/10 dark:border-white/10 rounded-2xl shadow-xl p-4 xs:p-6 mb-24">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Account Status & Activity</h2>
             <div className="flex flex-col gap-2">
                 <div>

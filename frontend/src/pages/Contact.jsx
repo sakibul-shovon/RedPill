@@ -10,13 +10,14 @@ import {
   FaFacebook,
   FaInstagram
 } from 'react-icons/fa';
+import teamPhoto from '../assets/grppic.jpg';
 
 export default function Contact() {
   const teamMembers = [
     {
       name: "Sakibul Hassan Shovon",
       role: "Full Stack Developer & Project Lead",
-      email: "shovon@redpill.com",
+      email: "sakibulhassan.shovon@redpill.com",
       github: "https://github.com/sakibul-shovon",
       linkedin: "https://linkedin.com/in/sakibul-hassan-shovon",
       twitter: "https://twitter.com/shovon_dev",
@@ -69,22 +70,47 @@ export default function Contact() {
           </p>
         </motion.div>
 
-        {/* Team Section */}
+        {/* Team Photo Section */}
         <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="mb-16"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="mb-12"
         >
+          <div className="text-center mb-8">
+            <h2 className="text-3xl lg:text-4xl font-bold mb-4 text-gray-900 dark:text-white">
+              Meet the{' '}
+              <span className="bg-gradient-to-r from-red-500 to-red-700 text-transparent bg-clip-text">
+                Developers
+              </span>
+            </h2>
+            <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+              The creative minds behind RedPill
+            </p>
+          </div>
+
+          <div className="flex justify-center">
+            <div className="relative group">
+              <img
+                src={teamPhoto}
+                alt="RedPill Development Team - Shovon & Zawad"
+                className="w-full max-w-2xl mx-auto rounded-2xl shadow-lg object-cover h-64 md:h-80 lg:h-96"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent rounded-2xl"></div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Team Section */}
+        <div className="mb-16">
           <h2 className="text-3xl font-bold text-center mb-12 text-gray-900 dark:text-white">
             Our Team
           </h2>
           
           <div className="grid md:grid-cols-2 gap-8">
-            {teamMembers.map((member, index) => (
-              <motion.div
+            {teamMembers && teamMembers.length > 0 ? teamMembers.map((member, index) => (
+              <div
                 key={index}
-                variants={itemVariants}
                 className="bg-gray-50 dark:bg-gray-900 rounded-xl p-8 border border-gray-200 dark:border-gray-800 hover:shadow-xl transition-all duration-300"
               >
                 <div className="text-center mb-6">
@@ -156,11 +182,28 @@ export default function Contact() {
                   >
                     <FaTwitter className="w-5 h-5" />
                   </a>
+                  <a
+                    href={member.name === "Sakibul Hassan Shovon"
+                      ? "https://www.facebook.com/sakibulhassanshovon05/"
+                      : member.name === "Md. Iftekhar Zawad"
+                        ? "https://www.facebook.com/md.iftekhar.zawad"
+                        : `https://facebook.com/${member.name.toLowerCase().replace(/\s+/g, '.')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-3 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
+                    title="Facebook"
+                  >
+                    <FaFacebook className="w-5 h-5" />
+                  </a>
                 </div>
-              </motion.div>
-            ))}
+              </div>
+            )) : (
+              <div className="col-span-2 text-center text-gray-500">
+                <p>Team information loading...</p>
+              </div>
+            )}
           </div>
-        </motion.div>
+        </div>
 
         {/* Contact Information */}
         <motion.div
@@ -172,8 +215,8 @@ export default function Contact() {
           <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
             <FaEnvelope className="w-8 h-8 text-red-600 dark:text-red-400 mx-auto mb-4" />
             <h3 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">Email Us</h3>
-            <p className="text-gray-600 dark:text-gray-400">support@redpill.com</p>
-            <p className="text-gray-600 dark:text-gray-400">contact@redpill.com</p>
+            <p className="text-gray-600 dark:text-gray-400">shovon.cse50@gmail.com</p>
+            <p className="text-gray-600 dark:text-gray-400">md.iftekharzawad@gmail.com</p>
           </div>
 
           <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">

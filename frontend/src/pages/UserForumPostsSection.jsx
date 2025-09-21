@@ -49,22 +49,6 @@ export default function UserForumPostsSection({ userId }) {
           <h2 className="text-gray-900 dark:text-white text-lg md:text-xl font-semibold tracking-tight">
             Forum Posts
           </h2>
-          <div className="flex gap-2 text-sm">
-            <button
-              onClick={handlePrev}
-              disabled={page === 1 || loading}
-              className="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded disabled:opacity-50"
-            >
-              Prev
-            </button>
-            <button
-              onClick={handleNext}
-              disabled={page === lastPage || loading}
-              className="px-2 py-1 bg-gray-200 dark:bg-gray-700 rounded disabled:opacity-50"
-            >
-              Next
-            </button>
-          </div>
         </div>
 
         {loading ? (
@@ -91,12 +75,32 @@ export default function UserForumPostsSection({ userId }) {
           </div>
         )}
 
-        {/* Pagination Info */}
-        {!loading && posts.length > 0 && (
-          <div className="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
-            Page {page} of {lastPage}
+        {/* Pagination Controls & Info at Bottom */}
+        <div className="flex items-center justify-between mt-4">
+          {/* Centered page info */}
+          <div className="flex-1 text-center text-sm text-gray-500 dark:text-gray-400">
+            {!loading && posts.length > 0 && (
+              <>Page {page} of {lastPage}</>
+            )}
           </div>
-        )}
+          {/* Right-aligned Prev/Next */}
+          <div className="flex gap-2 text-sm justify-end">
+            <button
+              onClick={handlePrev}
+              disabled={page === 1 || loading}
+              className="px-4 py-1 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+            >
+              Prev
+            </button>
+            <button
+              onClick={handleNext}
+              disabled={page === lastPage || loading}
+              className="px-4 py-1 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+            >
+              Next
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );
