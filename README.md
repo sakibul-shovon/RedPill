@@ -3,8 +3,8 @@
 **Team Members:**  
 -  |  01. Sakibul Hassan Shovon - ID : 20220204060
 -  |  02. Md. Iftekhar Zawad    -  ID : 20220204067
--  |  03. Ariful Islam  - ID : 2022204071
--  |  04. Mahfuza Sultana Borsha - ID : 2022204084
+-  |  03. Ariful Islam  - ID : 20220204071
+-  |  04. Mahfuza Sultana Borsha - ID : 20220204084
 
 Project Live Link: https://redpill-sandy.vercel.app/
 
