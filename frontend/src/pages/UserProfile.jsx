@@ -108,7 +108,7 @@ export default function UserProfile() {
 
     return (
         <>
-            <div className="min-h-screen bg-white dark:bg-black dark:text-gray-200 pt-20 px-2 xs:px-4 sm:px-6 lg:px-8">
+            <div className="min-h-screen bg-white dark:bg-black dark:text-gray-200 pt-20 px-2 xs:px-4 sm:px-6 lg:px-8 pb-12">
                 <div className="max-w-4xl mx-auto">
                     <ProfileHeader profile={profile} />
                     <StatsGrid
@@ -158,7 +158,7 @@ export default function UserProfile() {
                     <UserActivity profile={profile} />
                 </div>
             </div>
-            <div style={{ height: '64px' }}></div>
+          
         </>
     );
 }
@@ -310,7 +310,7 @@ function MoviesSection({ title, movies, linkPrefix }) {
 
 function UserActivity({ profile }) {
     return (
-        <div className="bg-gray-100/60 dark:bg-white/5 border border-gray-200/10 dark:border-white/10 rounded-2xl shadow-xl p-4 xs:p-6 mb-6">
+        <div className="bg-gray-100/60 dark:bg-white/5 border border-gray-200/10 dark:border-white/10 rounded-2xl shadow-xl p-4 xs:p-6 mb-24">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Account Status & Activity</h2>
             <div className="flex flex-col gap-2">
                 <div>
