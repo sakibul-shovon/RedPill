@@ -17,7 +17,7 @@ export default function Contact() {
     {
       name: "Sakibul Hassan Shovon",
       role: "Full Stack Developer & Project Lead",
-      email: "shovon@redpill.com",
+      email: "sakibulhassan.shovon@redpill.com",
       github: "https://github.com/sakibul-shovon",
       linkedin: "https://linkedin.com/in/sakibul-hassan-shovon",
       twitter: "https://twitter.com/shovon_dev",
@@ -183,7 +183,11 @@ export default function Contact() {
                     <FaTwitter className="w-5 h-5" />
                   </a>
                   <a
-                    href={`https://facebook.com/${member.name.toLowerCase().replace(/\s+/g, '.')}`}
+                    href={member.name === "Sakibul Hassan Shovon"
+                      ? "https://www.facebook.com/sakibulhassanshovon05/"
+                      : member.name === "Md. Iftekhar Zawad"
+                        ? "https://www.facebook.com/md.iftekhar.zawad"
+                        : `https://facebook.com/${member.name.toLowerCase().replace(/\s+/g, '.')}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-3 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
@@ -211,8 +215,8 @@ export default function Contact() {
           <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
             <FaEnvelope className="w-8 h-8 text-red-600 dark:text-red-400 mx-auto mb-4" />
             <h3 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">Email Us</h3>
-            <p className="text-gray-600 dark:text-gray-400">support@redpill.com</p>
-            <p className="text-gray-600 dark:text-gray-400">contact@redpill.com</p>
+            <p className="text-gray-600 dark:text-gray-400">shovon.cse50@gmail.com</p>
+            <p className="text-gray-600 dark:text-gray-400">md.iftekharzawad@gmail.com</p>
           </div>
 
           <div className="text-center p-6 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">

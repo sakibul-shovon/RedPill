@@ -36,14 +36,7 @@ export default function Login() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gray-900 text-gray-100 px-4">
-      {/* Movie poster background - Her (2013) */}
-      <div className="absolute inset-0 -z-20 bg-cover bg-center" style={{
-        backgroundImage: "url('/src/assets/loginImage.jpg')"
-      }} />
-      {/* Dark overlay for readability */}
-      <div className="absolute inset-0 -z-10 bg-black/70" />
-
+  <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-gray-100 dark:bg-[#181e2a] transition-colors duration-300">
       {/* Main card */}
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
@@ -51,7 +44,9 @@ export default function Login() {
         transition={{ duration: 0.5, ease: "easeOut" }}
         className="w-full max-w-md"
       >
-        <div className="relative rounded-2xl border border-white/10 bg-black/60 backdrop-blur-xl shadow-2xl p-8">
+        <div className="relative rounded-2xl border border-white/20 bg-black/40 backdrop-blur-2xl shadow-2xl p-8 ring-1 ring-white/10">
+          {/* Subtle glow effect */}
+          <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-red-500/10 via-transparent to-red-500/5 pointer-events-none"></div>
           {/* Branding */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -67,8 +62,6 @@ export default function Login() {
             <h1 className="text-3xl font-extrabold tracking-tight text-white">RedPill</h1>
             <p className="mt-2 text-sm text-gray-300">Enter the cinematic universe 🎬</p>
           </motion.div>
-
-          {/* Error display */}
           <AnimatePresence>
             {error && (
               <motion.div
