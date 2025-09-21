@@ -58,7 +58,7 @@ RedPill is a full-stack movie platform for discovering, reviewing, and discussin
 ## 4. Technologies Used
 
 - Frontend: React, Tailwind CSS
-- Backend: Laravel, Sanctum
+- Backend: Php Laravel, MySQL
 - Database: MySQL
 - APIs: RESTful APIs, TMDB, Gemini/OpenRouter/DeepSeek
 - Other Tools: Docker, Vite, GitHub Actions
@@ -89,6 +89,9 @@ php artisan migrate
 # Setup environment variables
 cp .env.example .env
 # Edit .env as needed
+
+# Generate keys
+php artisan passport:install
 
 # Run backend server
 php artisan serve
@@ -152,7 +155,7 @@ npm run dev
 
 ## 10. Screenshots
 
-*Include screenshots or GIFs of the deployed application.*
+
 
 ## 11. Limitations / Known Issues
 
