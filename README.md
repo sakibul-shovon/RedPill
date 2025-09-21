@@ -77,7 +77,7 @@ RedPill is a full-stack movie platform for discovering, reviewing, and discussin
 
 ```bash
 # Clone the repository
-git clone <repo-url>
+git clone https://github.com/RedPill-Team/RedPill
 cd backend
 
 # Install dependencies
